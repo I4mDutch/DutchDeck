@@ -44,6 +44,6 @@ Full step-by-step guide: **[ADD.md](ADD.md)**.
 **Usage:**
 
 - Ring turns green → amber (70%) → red (90%), with a reset countdown.
-- Press a key to toggle **used** / **left**.
+- Press a key to force a refresh.
 - Shows **stale** if Claude Code hasn't updated the numbers in 30 min (they only refresh while a session is running).
 - Rate-limit data is only present for Pro/Max subscription logins.

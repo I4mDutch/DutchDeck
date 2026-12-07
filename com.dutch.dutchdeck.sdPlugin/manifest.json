@@ -46,7 +46,7 @@
       "Name": "Claude 5-Hour Limit",
       "UUID": "com.dutch.dutchdeck.usage5h",
       "Icon": "imgs/action",
-      "Tooltip": "Claude Code 5-hour usage. Press to toggle used/remaining.",
+      "Tooltip": "Claude Code 5-hour usage. Press to refresh now.",
       "Controllers": [
         "Keypad"
       ],
@@ -63,7 +63,7 @@
       "Name": "Claude 7-Day Limit",
       "UUID": "com.dutch.dutchdeck.usage7d",
       "Icon": "imgs/action",
-      "Tooltip": "Claude Code weekly usage. Press to toggle used/remaining.",
+      "Tooltip": "Claude Code weekly usage. Press to refresh now.",
       "Controllers": [
         "Keypad"
       ],

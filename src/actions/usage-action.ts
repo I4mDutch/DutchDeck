@@ -1,4 +1,4 @@
-import streamDeck, { action, KeyAction, KeyDownEvent, SingletonAction, WillAppearEvent, WillDisappearEvent } from "@elgato/streamdeck";
+import streamDeck, { action, KeyDownEvent, SingletonAction, WillAppearEvent, WillDisappearEvent } from "@elgato/streamdeck";
 import { current, readStatus, readUsage, Usage } from "../usage-file";
 import { renderUsage } from "../render";
 import { checkLiveUsage } from "../live-usage";
@@ -10,7 +10,7 @@ let lastLive = 0;
 let waitMs = LIVE_MS;
 let liveRunning = false;
 
-/** Background check shared by both usage keys: at most once per 5 min, only if enabled. */
+/** Background check shared by both usage keys: once a minute (or forced by a press), only if enabled. */
 async function maybeLive(force = false): Promise<void> {
 	if (liveRunning || (!force && Date.now() - lastLive < waitMs)) return;
 	const g = await streamDeck.settings.getGlobalSettings<Global>();
@@ -19,7 +19,8 @@ async function maybeLive(force = false): Promise<void> {
 	try { const r = await checkLiveUsage(); waitMs = r === "rate-limited" ? BACKOFF_MS : LIVE_MS; if (r !== "ok") streamDeck.logger.info(`live usage: ${r}`); } finally { liveRunning = false; }
 }
 
-type Settings = { showRemaining?: boolean };
+type Settings = Record<string, never>;
+let refreshing = false;
 
 abstract class UsageAction extends SingletonAction<Settings> {
 	protected abstract label: string;
@@ -38,14 +39,17 @@ abstract class UsageAction extends SingletonAction<Settings> {
 		}
 	}
 
-	override async onKeyDown(ev: KeyDownEvent<Settings>): Promise<void> {
-		maybeLive(true).then(() => this.refresh());
-		await ev.action.setSettings({ showRemaining: !ev.payload.settings.showRemaining });
-		await this.refresh();
+	/** Press = force refresh: check online right away. Key settings are left untouched. */
+	override async onKeyDown(_ev: KeyDownEvent<Settings>): Promise<void> {
+		if (refreshing) return;
+		refreshing = true;
+		await this.refresh(false);
+		try { await maybeLive(true); } finally { refreshing = false; }
+		await this.refresh(false);
 	}
 
-	private async refresh(): Promise<void> {
-		maybeLive().then(() => {}, (e) => streamDeck.logger.error(e));
+	private async refresh(background = true): Promise<void> {
+		if (background) maybeLive().then(() => {}, (e) => streamDeck.logger.error(e));
 		const usage = await readUsage();
 		const w = usage ? current(this.pick(usage)) : null;
 		let hint: string | undefined;
@@ -55,12 +59,11 @@ abstract class UsageAction extends SingletonAction<Settings> {
 		}
 		for (const a of this.actions) {
 			if (!a.isKey()) continue;
-			const settings = await (a as KeyAction<Settings>).getSettings();
 			await a.setImage(renderUsage({
 				label: this.label,
 				usedPct: w?.usedPct ?? null,
 				resetsAt: w?.resetsAt ?? null,
-				showRemaining: !!settings.showRemaining,
+				refreshing,
 				updatedAt: usage?.updatedAt ?? null,
 				hint,
 			})).catch((e) => streamDeck.logger.error(e));

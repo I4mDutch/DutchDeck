@@ -121,7 +121,7 @@ Press the key once to see what it's asking. It goes back to normal as soon as yo
 1. Needs: step 5 done.
 2. Drag **Claude 5-Hour Limit** to the first key of the second row (under Back).
 3. Test: send any prompt in Claude Code. Within a few seconds the ring fills and shows % used and the reset countdown.
-4. Press to switch between % used and % left.
+4. Press to refresh right away.
 
 ### Add Claude 7-Day Limit
 1. Needs: step 5 done.
@@ -141,7 +141,7 @@ The keys keep themselves current in the background:
 
 ## What pressing does
 - **Tasks:** cycles from the overview to each task in detail, then back
-- **5H / 7D:** switches between % used and % left, and checks live usage right away
+- **5H / 7D:** refreshes right away (checks your usage online). The meta line reads *updating…* while it checks. Your key settings stay as they are.
 
 ## Troubleshooting
 | You see | Fix |
