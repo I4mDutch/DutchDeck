@@ -6,6 +6,9 @@ Stream Deck plugin: Claude Code **active tasks**, plus **5-hour** and **7-day** 
 
 ## Setup
 
+Full step-by-step guide: **[ADD.md](ADD.md)**.
+
+
 1. Build and link the plugin:
    ```bash
    npm install
@@ -36,7 +39,7 @@ Stream Deck plugin: Claude Code **active tasks**, plus **5-hour** and **7-day** 
 
 ## Keys
 
-**Tasks:** the ring splits into one segment per Claude Code session: orange (pulsing) = working, yellow = needs you, green = done (stays 15 min). The big number counts unfinished tasks. Rows show the folder and to-do progress. Press to cycle through each task in detail.
+**Tasks:** works with both to-do systems (TodoWrite, and TaskCreate/TaskUpdate). The ring splits into one segment per Claude Code session: orange (pulsing) = working, yellow = needs you, green = done (stays 15 min). The big number counts unfinished tasks. Rows show the folder and to-do progress. Press to cycle through each task in detail.
 
 **Usage:**
 

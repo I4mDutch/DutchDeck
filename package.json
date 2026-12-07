@@ -7,7 +7,9 @@
     "build": "rollup -c",
     "watch": "rollup -c -w --watch.onEnd=\"streamdeck restart com.dutch.dutchdeck\"",
     "link": "streamdeck link com.dutch.dutchdeck.sdPlugin",
-    "pack": "streamdeck pack com.dutch.dutchdeck.sdPlugin"
+    "pack": "streamdeck pack com.dutch.dutchdeck.sdPlugin",
+    "test": "node --test test/*.test.cjs",
+    "typecheck": "tsc --noEmit"
   },
   "dependencies": {
     "@elgato/streamdeck": "^1.1.0"

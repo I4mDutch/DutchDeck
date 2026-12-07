@@ -1,0 +1,56 @@
+const { test } = require("node:test");
+const assert = require("node:assert");
+const { execFileSync } = require("node:child_process");
+const fs = require("node:fs"), os = require("node:os"), path = require("node:path");
+
+const HOOK = path.join(__dirname, "..", "bridge", "task-hook.cjs");
+function setup() {
+	const dir = fs.mkdtempSync(path.join(os.tmpdir(), "dd-"));
+	const send = (e) => execFileSync("node", [HOOK], { input: JSON.stringify({ session_id: "s1", cwd: "/x/proj", ...e }), env: { ...process.env, DUTCHDECK_TASKS_DIR: dir } });
+	const read = () => JSON.parse(fs.readFileSync(path.join(dir, "s1.json"), "utf8"));
+	return { dir, send, read };
+}
+
+test("status follows hook events", () => {
+	const { send, read } = setup();
+	send({ hook_event_name: "UserPromptSubmit" }); assert.equal(read().status, "working");
+	send({ hook_event_name: "Notification" }); assert.equal(read().status, "waiting");
+	send({ hook_event_name: "Stop" }); assert.equal(read().status, "done");
+	assert.equal(read().folder, "proj");
+});
+
+test("SessionEnd removes the file", () => {
+	const { dir, send } = setup();
+	send({ hook_event_name: "UserPromptSubmit" });
+	send({ hook_event_name: "SessionEnd" });
+	assert.equal(fs.readdirSync(dir).filter((f) => f.endsWith(".json")).length, 0);
+});
+
+test("TodoWrite counts", () => {
+	const { send, read } = setup();
+	send({ hook_event_name: "PostToolUse", tool_name: "TodoWrite", tool_input: { todos: [{ status: "completed" }, { status: "in_progress" }, { status: "pending" }] } });
+	assert.deepEqual(read().todos, { done: 1, total: 3 });
+});
+
+test("TaskCreate / TaskUpdate counts", () => {
+	const { send, read } = setup();
+	send({ hook_event_name: "PostToolUse", tool_name: "TaskCreate", tool_input: { subject: "a" }, tool_response: { task: { id: "1" } } });
+	send({ hook_event_name: "PostToolUse", tool_name: "TaskCreate", tool_input: { subject: "b" }, tool_response: "Task #2 created successfully" });
+	send({ hook_event_name: "PostToolUse", tool_name: "TaskCreate", tool_input: { subject: "c" }, tool_response: { taskId: 3 } });
+	assert.deepEqual(read().todos, { done: 0, total: 3 });
+	send({ hook_event_name: "PostToolUse", tool_name: "TaskUpdate", tool_input: { taskId: "1", status: "completed" } });
+	send({ hook_event_name: "PostToolUse", tool_name: "TaskUpdate", tool_input: { taskId: "2", status: "in_progress" } });
+	send({ hook_event_name: "PostToolUse", tool_name: "TaskUpdate", tool_input: { taskId: "3", status: "deleted" } });
+	assert.deepEqual(read().todos, { done: 1, total: 2 });
+});
+
+test("statusline bridge writes usage", () => {
+	const out = path.join(fs.mkdtempSync(path.join(os.tmpdir(), "dd-")), "u.json");
+	const line = execFileSync("node", [path.join(__dirname, "..", "bridge", "statusline-bridge.cjs")], {
+		input: JSON.stringify({ rate_limits: { five_hour: { used_percentage: 40, resets_at: 1800000000 }, seven_day: { used_percentage: 75 } } }),
+		env: { ...process.env, DUTCHDECK_USAGE_FILE: out },
+	}).toString();
+	const u = JSON.parse(fs.readFileSync(out, "utf8"));
+	assert.equal(u.fiveHour.usedPct, 40); assert.equal(u.fiveHour.resetsAt, 1800000000000); assert.equal(u.sevenDay.usedPct, 75);
+	assert.match(line, /5h 40%/);
+});

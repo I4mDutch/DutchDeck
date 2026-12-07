@@ -21,12 +21,42 @@ process.stdin.on("end", () => {
 		case "Notification": set("waiting"); break;
 		case "Stop": set("done"); break;
 	}
-	if (e.hook_event_name === "PostToolUse" && e.tool_name === "TodoWrite" && Array.isArray(e.tool_input?.todos)) {
-		const todos = e.tool_input.todos;
-		t.todos = { done: todos.filter((x) => x.status === "completed").length, total: todos.length };
-	}
+	if (e.hook_event_name === "PostToolUse") trackTodos(t, e);
 	t.folder = path.basename(e.cwd || t.folder || "session");
 	t.updatedAt = Date.now();
 	const tmp = file + ".tmp";
 	fs.writeFileSync(tmp, JSON.stringify(t)); fs.renameSync(tmp, file);
 });
+
+// Two kinds of to-do tracking:
+//  - TodoWrite (older): sends the whole list each time.
+//  - TaskCreate / TaskUpdate (newer): one task per call, so we keep a per-session map.
+function trackTodos(t, e) {
+	const input = e.tool_input || {};
+	if (e.tool_name === "TodoWrite" && Array.isArray(input.todos)) {
+		t.items = Object.fromEntries(input.todos.map((x, i) => [String(i), x.status]));
+	} else if (e.tool_name === "TaskCreate") {
+		t.items = t.items || {};
+		const id = taskId(e.tool_response) ?? `new${Object.keys(t.items).length + 1}`;
+		t.items[id] = "pending";
+	} else if (e.tool_name === "TaskUpdate") {
+		t.items = t.items || {};
+		const id = String(input.taskId ?? input.id ?? "");
+		if (!id) return;
+		if (input.status === "deleted") delete t.items[id];
+		else t.items[id] = input.status || t.items[id] || "pending";
+	} else return;
+	const vals = Object.values(t.items);
+	t.todos = vals.length ? { done: vals.filter((v) => v === "completed").length, total: vals.length } : undefined;
+}
+
+function taskId(r) {
+	if (r == null) return null;
+	if (typeof r === "object") {
+		const v = r.task?.id ?? r.taskId ?? r.id;
+		if (v != null) return String(v);
+		r = JSON.stringify(r);
+	}
+	const m = String(r).match(/#\s*(\w+)|task\s+(?:id\s*:?\s*)?(\d+)/i);
+	return m ? m[1] || m[2] : null;
+}
