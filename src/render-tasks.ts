@@ -16,12 +16,12 @@ function elapsed(since: number) {
 }
 
 /** Overview: segmented ring (one segment per task), hero count, top 3 rows. */
-export function renderTasks(tasks: Task[], phase: number): string {
+export function renderTasks(tasks: Task[], phase: number, hooked = true): string {
 	const active = tasks.filter((t) => t.status !== "done").length;
 	const ring = segments(tasks.map((t) => ({ color: STATUS[t.status].color, opacity: t.status === "working" ? pulse(phase) : 1 })), GEO_MINI);
 	const heroColor = tasks.some((t) => t.status === "waiting") ? C.warn : active ? C.ink : tasks.length ? C.ok : C.ink3;
 	let body = ring + hero(72, 61, String(active), "", heroColor, 30) + text(72, 88, "TASKS", { size: 11, fill: C.claude, ls: 1.5 });
-	if (!tasks.length) return key(body + text(72, 116, "all clear", { size: 11, fill: C.ink3, weight: 600 }));
+	if (!tasks.length) return key(body + (hooked ? text(72, 116, "all clear", { size: 11, fill: C.ink3, weight: 600 }) : text(72, 116, "set up hooks", { size: 11, fill: C.warn, weight: 600 })));
 	tasks.slice(0, 3).forEach((t, i) => {
 		const y = 106 + i * 13, s = STATUS[t.status];
 		const right = t.todos ? `${t.todos.done}/${t.todos.total}` : t.status === "done" ? "✓" : "";

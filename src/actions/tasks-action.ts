@@ -1,5 +1,6 @@
 import streamDeck, { action, KeyDownEvent, SingletonAction, WillAppearEvent, WillDisappearEvent } from "@elgato/streamdeck";
 import { readTasks } from "../tasks-file";
+import { readStatus } from "../usage-file";
 import { renderTask, renderTasks } from "../render-tasks";
 
 type Settings = { view?: number }; // 0 = overview, n = task n
@@ -32,10 +33,11 @@ export class Tasks extends SingletonAction<Settings> {
 	private async refresh(): Promise<void> {
 		this.phase += 0.8;
 		const tasks = await readTasks();
+		const hooked = tasks.length > 0 || !!(await readStatus()).hookAt;
 		for (const a of this.actions) {
 			let v = this.views.get(a.id) ?? 0;
 			if (v > tasks.length) { v = 0; this.views.set(a.id, 0); }
-			const img = v === 0 ? renderTasks(tasks, this.phase) : renderTask(tasks[v - 1], v - 1, tasks.length, this.phase);
+			const img = v === 0 ? renderTasks(tasks, this.phase, hooked) : renderTask(tasks[v - 1], v - 1, tasks.length, this.phase);
 			a.setImage(img).catch((e) => streamDeck.logger.error(e));
 		}
 	}

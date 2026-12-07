@@ -10,19 +10,31 @@ Stream Deck plugin (Elgato SDK v2, TypeScript, Node 20). Buttons show live info 
 - `src/*-file.ts`: read the local data files the bridges write
 - `bridge/`: small CommonJS scripts that other tools call (Claude Code status line, hooks). They write JSON under `~/.claude/` (or the tool's own folder).
 - `com.dutch.dutchdeck.sdPlugin/manifest.json`: action list shown in the Stream Deck app
+- `bridge/doctor.cjs`: checkup Dutch runs in Terminal. Extend it for every new bridge.
+- `bridge/heartbeat.cjs`: bridges record that they ran (`~/.claude/dutchdeck/status.json`), so keys can say why they're empty
 - `test/`: `node --test` tests for the bridges
 
 ## Commands
 - `npm run build`, `npm run typecheck`, `npm test`, `npm run validate`. All four must pass before any commit. CI runs the same.
-- `npm run link` registers the plugin with the Stream Deck app. `npm run watch` rebuilds and restarts it.
+- `npm run package` makes the installable file in `dist/`. `npm run link` / `npm run watch` are for live development only.
+
+## Delivering changes (default, every time)
+Dutch installs DutchDeck from the packaged file and never builds it locally. After any code change:
+1. Run `npm run typecheck`, `npm test` and `npm run package` (build, validate and pack into `dist/com.dutch.dutchdeck.streamDeckPlugin`).
+2. **Send that file to Dutch in the chat** so they can double-click to install or update. Don't tell them to run `npm run link` or build.
+3. Open a PR into `final`. Merging it runs `.github/workflows/release.yml`, which publishes the file as the latest GitHub Release (the download link in `ADD.md` step 3).
+4. Bridge scripts in `bridge/` are copied into the plugin at build time. Dutch's `~/.claude/settings.json` points at the installed copy, so keep bridge filenames stable. If one must change, update `ADD.md` steps 5 and 6 and tell Dutch to edit their settings.
+
+Dutch's machine: macOS, user `caden`. Installed plugin folder: `/Users/caden/Library/Application Support/com.elgato.StreamDeck/Plugins/com.dutch.dutchdeck.sdPlugin/`.
 
 ## Rules
 1. **No tokens, no secrets, no network by default.** Data comes from local files a bridge writes, or from the tool's own local state. Only add a network call or a credential if Dutch asks, and say so in the PR.
 2. **Manifest images:** the plugin `Icon` must be PNG (`plugin.png` + `plugin@2x.png`). Action and category icons may be SVG. A bad manifest makes the Stream Deck app silently skip the whole plugin.
 3. **Every key uses `src/ds.ts`.** No hard-coded colors, fonts or ring math in renderers. If a new button needs something the system lacks, add it to `ds.ts` and document it in `DESIGN.md`.
 4. **Color means status.** `ok` green, `warn` yellow, `hot` orange, `max` red. A source's brand accent (like `claude` orange) is for its labels and its "in progress" state only.
-5. **Bridges must be tolerant.** Accept missing fields and alternate field names, write atomically (tmp file, then rename), and never throw on bad input.
-6. **Preview before shipping.** Render new states to PNG with Playwright and look at them at real key size (144×144).
+5. **Empty keys explain themselves.** Never show a blank key. Use the heartbeat to say what's missing ("set up feed", "send a prompt").
+6. **Bridges must be tolerant.** Accept missing fields and alternate field names, write atomically (tmp file, then rename), and never throw on bad input.
+7. **Preview before shipping.** Render new states to PNG with Playwright and look at them at real key size (144×144).
 
 ## Adding a button (any tool, not just Claude Code)
 Do all of these in the same change:
@@ -37,5 +49,6 @@ Do all of these in the same change:
    - `DESIGN.md`: only if the design system changed.
    - This file: update the layout list if new folders or patterns appeared.
 6. **Preview:** regenerate `preview.png`.
+7. **Deliver:** follow "Delivering changes" above. Package the file and send it to Dutch.
 
 If a tool is not Claude Code, give it its own setup section in `ADD.md` (for example "Turn on the Spotify feed") and its own brand accent token in `ds.ts`.

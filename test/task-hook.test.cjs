@@ -54,3 +54,14 @@ test("statusline bridge writes usage", () => {
 	assert.equal(u.fiveHour.usedPct, 40); assert.equal(u.fiveHour.resetsAt, 1800000000000); assert.equal(u.sevenDay.usedPct, 75);
 	assert.match(line, /5h 40%/);
 });
+
+test("bridges write a heartbeat", () => {
+	const dir = fs.mkdtempSync(path.join(os.tmpdir(), "dd-"));
+	const env = { ...process.env, DUTCHDECK_STATUS_FILE: path.join(dir, "status.json"), DUTCHDECK_TASKS_DIR: dir, DUTCHDECK_USAGE_FILE: path.join(dir, "u.json") };
+	execFileSync("node", [path.join(__dirname, "..", "bridge", "statusline-bridge.cjs")], { input: "{}", env });
+	let s = JSON.parse(fs.readFileSync(path.join(dir, "status.json"), "utf8"));
+	assert.equal(s.statuslineHasLimits, false);
+	execFileSync("node", [HOOK], { input: JSON.stringify({ session_id: "s", hook_event_name: "Stop" }), env });
+	s = JSON.parse(fs.readFileSync(path.join(dir, "status.json"), "utf8"));
+	assert.equal(s.hookEvent, "Stop"); assert.ok(s.statuslineAt);
+});
