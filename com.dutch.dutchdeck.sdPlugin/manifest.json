@@ -2,32 +2,77 @@
   "Name": "DutchDeck",
   "Version": "0.1.0.0",
   "Author": "Dutch",
-  "Description": "Claude Code usage limits on your Stream Deck. Reads a local file; no tokens, no network.",
+  "Description": "Claude Code usage limits and active tasks on your Stream Deck. Local files only; no tokens, no network.",
   "UUID": "com.dutch.dutchdeck",
   "Icon": "imgs/plugin",
   "Category": "DutchDeck",
   "CategoryIcon": "imgs/plugin",
   "CodePath": "bin/plugin.js",
   "SDKVersion": 2,
-  "Software": { "MinimumVersion": "6.5" },
-  "OS": [ { "Platform": "mac", "MinimumVersion": "12" }, { "Platform": "windows", "MinimumVersion": "10" } ],
-  "Nodejs": { "Version": "20", "Debug": "enabled" },
+  "Software": {
+    "MinimumVersion": "6.5"
+  },
+  "OS": [
+    {
+      "Platform": "mac",
+      "MinimumVersion": "12"
+    },
+    {
+      "Platform": "windows",
+      "MinimumVersion": "10"
+    }
+  ],
+  "Nodejs": {
+    "Version": "20",
+    "Debug": "enabled"
+  },
   "Actions": [
+    {
+      "Name": "Claude Active Tasks",
+      "UUID": "com.dutch.dutchdeck.tasks",
+      "Icon": "imgs/action",
+      "Tooltip": "Live Claude Code sessions. Press to cycle through tasks.",
+      "Controllers": [
+        "Keypad"
+      ],
+      "States": [
+        {
+          "Image": "imgs/action",
+          "ShowTitle": false
+        }
+      ]
+    },
     {
       "Name": "Claude 5-Hour Limit",
       "UUID": "com.dutch.dutchdeck.usage5h",
       "Icon": "imgs/action",
       "Tooltip": "Claude Code 5-hour usage. Press to toggle used/remaining.",
-      "Controllers": ["Keypad"],
-      "States": [ { "Image": "imgs/action", "TitleAlignment": "bottom", "ShowTitle": false } ]
+      "Controllers": [
+        "Keypad"
+      ],
+      "States": [
+        {
+          "Image": "imgs/action",
+          "TitleAlignment": "bottom",
+          "ShowTitle": false
+        }
+      ]
     },
     {
       "Name": "Claude 7-Day Limit",
       "UUID": "com.dutch.dutchdeck.usage7d",
       "Icon": "imgs/action",
       "Tooltip": "Claude Code weekly usage. Press to toggle used/remaining.",
-      "Controllers": ["Keypad"],
-      "States": [ { "Image": "imgs/action", "TitleAlignment": "bottom", "ShowTitle": false } ]
+      "Controllers": [
+        "Keypad"
+      ],
+      "States": [
+        {
+          "Image": "imgs/action",
+          "TitleAlignment": "bottom",
+          "ShowTitle": false
+        }
+      ]
     }
   ]
 }

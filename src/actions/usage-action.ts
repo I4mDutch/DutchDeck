@@ -1,6 +1,6 @@
 import streamDeck, { action, KeyAction, KeyDownEvent, SingletonAction, WillAppearEvent, WillDisappearEvent } from "@elgato/streamdeck";
 import { readUsage, Usage } from "../usage-file";
-import { renderKey } from "../render";
+import { renderUsage } from "../render";
 
 type Settings = { showRemaining?: boolean };
 
@@ -32,7 +32,7 @@ abstract class UsageAction extends SingletonAction<Settings> {
 		for (const a of this.actions) {
 			if (!a.isKey()) continue;
 			const settings = await (a as KeyAction<Settings>).getSettings();
-			await a.setImage(renderKey({
+			await a.setImage(renderUsage({
 				label: this.label,
 				usedPct: w?.usedPct ?? null,
 				resetsAt: w?.resetsAt ?? null,
