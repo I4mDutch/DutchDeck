@@ -31,7 +31,7 @@ Dutch's machine: macOS, user `caden`. Installed plugin folder: `/Users/caden/Lib
 
 ## Rules
 1. **No tokens, no secrets, no network by default.** Data comes from local files a bridge writes, or from the tool's own local state. Only add a network call or a credential if Dutch asks, and say so in the PR.
-   - **Approved exception (Dutch chose it):** `src/live-usage.ts` reads Claude Code's saved login (Keychain `Claude Code-credentials` or `~/.claude/.credentials.json`) and calls Anthropic's usage endpoint every 5 min, toggled by global setting `liveUsage` (default on). The token stays in memory: never log, store or send it anywhere else. Never refresh the login yourself.
+   - **Approved exception (Dutch chose it):** `src/live-usage.ts` reads Claude Code's saved login (Keychain `Claude Code-credentials` or `~/.claude/.credentials.json`) and calls Anthropic's usage endpoint every minute (5 min after a 429), writing `~/.claude/dutchdeck/live-usage.json`, which wins over the status line copy while under 10 min old; toggled by global setting `liveUsage` (default on). The token stays in memory: never log, store or send it anywhere else. Never refresh the login yourself.
    - **Keys must update with no Claude Code open.** Countdowns tick, expired windows show 0%, and tasks whose Claude process exited drop at once (`pid` liveness).
 2. **Manifest images:** the plugin `Icon` must be PNG (`plugin.png` + `plugin@2x.png`). Action and category icons may be SVG. A bad manifest makes the Stream Deck app silently skip the whole plugin.
 3. **Waiting on Dutch is top priority.** Anything that needs Dutch's input uses the reserved `ask` color and attention mode (see `DESIGN.md`), and sorts first.

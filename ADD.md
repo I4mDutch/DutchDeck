@@ -132,12 +132,12 @@ You can drag a button onto more than one key or profile. Each copy remembers its
 
 ## Background updates (no Claude Code window needed)
 The keys keep themselves current in the background:
-- **5H / 7D:** every 5 minutes the plugin checks your real usage with Anthropic, so use from claude.ai, the desktop app or your phone shows up too. Between checks, the countdowns tick and a window drops to 0% when it resets.
+- **5H / 7D:** every minute the plugin checks your real usage online with Anthropic, the same numbers claude.ai shows, so use from claude.ai, the desktop app or your phone shows up too. The online numbers always win over the Claude Code copy. Between checks, the countdowns tick and a window drops to 0% when it resets.
 - **Tasks:** a session disappears the moment its Claude Code process closes (terminal closed, app quit).
 
-**First time only:** macOS asks *"Stream Deck wants to use your confidential information stored in 'Claude Code-credentials' in your keychain."* Click **Always Allow**. That's the login Claude Code already saved. DutchDeck only reads it to ask Anthropic for your usage numbers. It never saves, logs or sends it anywhere else, and no tokens are spent.
+**Keychain:** usually there's no prompt, because Claude Code saved the login with the same macOS tool DutchDeck reads it with. If macOS ever asks about *'Claude Code-credentials'*, click **Always Allow**. That's the login Claude Code already saved. DutchDeck only reads it to ask Anthropic for your usage numbers. It never saves, logs or sends it anywhere else, and no tokens are spent.
 
-**Turn it off:** click a 5H or 7D key in the Stream Deck app and untick **Check real usage every 5 min**. The setting applies to both keys. The keys then update only from Claude Code sessions.
+**Turn it off:** click a 5H or 7D key in the Stream Deck app and untick **Check real usage online every minute**. The setting applies to both keys. The keys then update only from Claude Code sessions.
 
 ## What pressing does
 - **Tasks:** cycles from the overview to each task in detail, then back

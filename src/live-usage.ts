@@ -7,7 +7,7 @@ import { readFile, writeFile, rename, mkdir } from "node:fs/promises";
 import { homedir, platform } from "node:os";
 import { dirname, join } from "node:path";
 import { promisify } from "node:util";
-import { STATUS_FILE, USAGE_FILE, Usage, Window } from "./usage-file";
+import { LIVE_FILE, STATUS_FILE, Usage, Window } from "./usage-file";
 
 const run = promisify(execFile);
 const ENDPOINT = "https://api.anthropic.com/api/oauth/usage";
@@ -46,7 +46,7 @@ async function writeJson(file: string, patch: object) {
 	await rename(tmp, file);
 }
 
-export type LiveResult = "ok" | "no-login" | "expired" | "error";
+export type LiveResult = "ok" | "no-login" | "expired" | "rate-limited" | "error";
 
 export async function checkLiveUsage(): Promise<LiveResult> {
 	let result: LiveResult = "error";
@@ -59,10 +59,11 @@ export async function checkLiveUsage(): Promise<LiveResult> {
 				signal: AbortSignal.timeout(15000),
 			});
 			if (res.status === 401 || res.status === 403) result = "expired";
+			else if (res.status === 429) result = "rate-limited";
 			else if (res.ok) {
 				const j: any = await res.json();
 				const data: Partial<Usage> = { fiveHour: toWindow(j.five_hour), sevenDay: toWindow(j.seven_day), updatedAt: Date.now() };
-				if (data.fiveHour || data.sevenDay) { await writeJson(USAGE_FILE, data); result = "ok"; }
+				if (data.fiveHour || data.sevenDay) { await writeJson(LIVE_FILE, data); result = "ok"; }
 			}
 		}
 	} catch (e) {

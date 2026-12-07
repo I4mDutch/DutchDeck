@@ -4,17 +4,19 @@ import { renderUsage } from "../render";
 import { checkLiveUsage } from "../live-usage";
 
 type Global = { liveUsage?: boolean };
-const LIVE_MS = 5 * 60 * 1000;
+const LIVE_MS = 60 * 1000;          // normal: every minute
+const BACKOFF_MS = 5 * 60 * 1000;   // after Anthropic says slow down
 let lastLive = 0;
+let waitMs = LIVE_MS;
 let liveRunning = false;
 
 /** Background check shared by both usage keys: at most once per 5 min, only if enabled. */
 async function maybeLive(force = false): Promise<void> {
-	if (liveRunning || (!force && Date.now() - lastLive < LIVE_MS)) return;
+	if (liveRunning || (!force && Date.now() - lastLive < waitMs)) return;
 	const g = await streamDeck.settings.getGlobalSettings<Global>();
 	if (g.liveUsage === false) return;
 	liveRunning = true; lastLive = Date.now();
-	try { const r = await checkLiveUsage(); streamDeck.logger.info(`live usage: ${r}`); } finally { liveRunning = false; }
+	try { const r = await checkLiveUsage(); waitMs = r === "rate-limited" ? BACKOFF_MS : LIVE_MS; if (r !== "ok") streamDeck.logger.info(`live usage: ${r}`); } finally { liveRunning = false; }
 }
 
 type Settings = { showRemaining?: boolean };
