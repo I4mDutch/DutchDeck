@@ -13,15 +13,16 @@ Stream Deck plugin (Elgato SDK v2, TypeScript, Node 20). Buttons show live info 
 - `test/`: `node --test` tests for the bridges
 
 ## Commands
-- `npm run build`, `npm run typecheck`, `npm test`. All three must pass before any commit. CI runs the same.
+- `npm run build`, `npm run typecheck`, `npm test`, `npm run validate`. All four must pass before any commit. CI runs the same.
 - `npm run link` registers the plugin with the Stream Deck app. `npm run watch` rebuilds and restarts it.
 
 ## Rules
 1. **No tokens, no secrets, no network by default.** Data comes from local files a bridge writes, or from the tool's own local state. Only add a network call or a credential if Dutch asks, and say so in the PR.
-2. **Every key uses `src/ds.ts`.** No hard-coded colors, fonts or ring math in renderers. If a new button needs something the system lacks, add it to `ds.ts` and document it in `DESIGN.md`.
-3. **Color means status.** `ok` green, `warn` yellow, `hot` orange, `max` red. A source's brand accent (like `claude` orange) is for its labels and its "in progress" state only.
-4. **Bridges must be tolerant.** Accept missing fields and alternate field names, write atomically (tmp file, then rename), and never throw on bad input.
-5. **Preview before shipping.** Render new states to PNG with Playwright and look at them at real key size (144×144).
+2. **Manifest images:** the plugin `Icon` must be PNG (`plugin.png` + `plugin@2x.png`). Action and category icons may be SVG. A bad manifest makes the Stream Deck app silently skip the whole plugin.
+3. **Every key uses `src/ds.ts`.** No hard-coded colors, fonts or ring math in renderers. If a new button needs something the system lacks, add it to `ds.ts` and document it in `DESIGN.md`.
+4. **Color means status.** `ok` green, `warn` yellow, `hot` orange, `max` red. A source's brand accent (like `claude` orange) is for its labels and its "in progress" state only.
+5. **Bridges must be tolerant.** Accept missing fields and alternate field names, write atomically (tmp file, then rename), and never throw on bad input.
+6. **Preview before shipping.** Render new states to PNG with Playwright and look at them at real key size (144×144).
 
 ## Adding a button (any tool, not just Claude Code)
 Do all of these in the same change:
