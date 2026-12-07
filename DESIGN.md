@@ -35,4 +35,4 @@ When any task is waiting on Dutch, the Tasks key gets a magenta tile edge and in
 
 ## States
 - **No data:** arc is all `track`, hero shows `--`, and the meta line says what to do in `warn` (*set up feed*, *send a prompt*, *open claude once*). Old data is never dimmed, because it stays correct offline (countdowns tick, resets show 0%).
-- **Press:** usage keys toggle used/left. Tasks key cycles: overview, then each task in detail (folder, status, elapsed, to-dos).
+- **Press:** usage keys force a refresh (meta line shows *updating…*). Tasks key cycles: overview, then each task in detail (folder, status, elapsed, to-dos).
