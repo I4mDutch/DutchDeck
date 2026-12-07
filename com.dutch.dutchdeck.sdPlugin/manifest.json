@@ -56,7 +56,8 @@
           "TitleAlignment": "bottom",
           "ShowTitle": false
         }
-      ]
+      ],
+      "PropertyInspectorPath": "ui/usage.html"
     },
     {
       "Name": "Claude 7-Day Limit",
@@ -72,7 +73,8 @@
           "TitleAlignment": "bottom",
           "ShowTitle": false
         }
-      ]
+      ],
+      "PropertyInspectorPath": "ui/usage.html"
     }
   ]
 }

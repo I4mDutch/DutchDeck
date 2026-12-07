@@ -130,9 +130,18 @@ Press the key once to see what it's asking. It goes back to normal as soon as yo
 
 You can drag a button onto more than one key or profile. Each copy remembers its own press setting.
 
+## Background updates (no Claude Code window needed)
+The keys keep themselves current in the background:
+- **5H / 7D:** every 5 minutes the plugin checks your real usage with Anthropic, so use from claude.ai, the desktop app or your phone shows up too. Between checks, the countdowns tick and a window drops to 0% when it resets.
+- **Tasks:** a session disappears the moment its Claude Code process closes (terminal closed, app quit).
+
+**First time only:** macOS asks *"Stream Deck wants to use your confidential information stored in 'Claude Code-credentials' in your keychain."* Click **Always Allow**. That's the login Claude Code already saved. DutchDeck only reads it to ask Anthropic for your usage numbers. It never saves, logs or sends it anywhere else, and no tokens are spent.
+
+**Turn it off:** click a 5H or 7D key in the Stream Deck app and untick **Check real usage every 5 min**. The setting applies to both keys. The keys then update only from Claude Code sessions.
+
 ## What pressing does
 - **Tasks:** cycles from the overview to each task in detail, then back
-- **5H / 7D:** switches between % used and % left
+- **5H / 7D:** switches between % used and % left, and checks live usage right away
 
 ## Troubleshooting
 | You see | Fix |
@@ -141,7 +150,8 @@ You can drag a button onto more than one key or profile. Each copy remembers its
 | Key says **send a prompt** | Setup is working. Send a prompt and wait for the reply. |
 | No DutchDeck category | Download the latest release again and double-click it. Then fully quit the Stream Deck app (menu bar icon, then Quit) and reopen it. |
 | Still `--` after a reply | Run `/status` in Claude Code. It must show your Claude account, not an API key. Then run the checkup. |
-| "stale" on 5H or 7D | Normal when no Claude Code session has run for 30 min. It updates on your next prompt. |
+| Key says **open claude once** | Your saved login expired. Run `claude` once; it refreshes the login, and the live check works again. |
+| Numbers frozen with no Claude Code open | Check the live check is ticked (see Background updates), and that you clicked Always Allow. Run the checkup. |
 | Tasks stuck at 0 | Check the hook paths in step 6, then restart Claude Code |
 | A finished task won't go away | Done tasks clear after 15 min. Sessions silent for 3 hours are dropped. |
 | Plugin logs | `~/Library/Application Support/com.elgato.StreamDeck/Plugins/com.dutch.dutchdeck.sdPlugin/logs/` |
@@ -174,4 +184,4 @@ npm run package
 That makes `dist/com.dutch.dutchdeck.streamDeckPlugin`. Double-click it like a release. (`npm run link` still works for live development.)
 
 ## Privacy
-Everything stays on your computer. The bridges write small JSON files under `~/.claude/` and the plugin reads them. No tokens, API keys, credentials or network calls.
+The bridges write small JSON files under `~/.claude/`, and the plugin reads them. The only network call is the optional live usage check (see Background updates). It reads Claude Code's saved login and sends it only to Anthropic. No tokens are spent, and nothing is stored.

@@ -34,5 +34,5 @@ So at a glance the three keys read as one family: same ring, same hero, same lab
 When any task is waiting on Dutch, the Tasks key gets a magenta tile edge and inner glow (`key(body, alert)`) pulsing about every 3s. Waiting ring segments go bright, every other segment drops to 25%, the hero becomes the waiting count with the label NEEDS YOU, and waiting rows sort first with a `?`. The detail view shows the question itself. Any future key that represents something waiting on Dutch uses the same mode.
 
 ## States
-- **Stale/no data:** arc drops to `track`, hero shows `--`, meta line reads `stale` in `warn`.
+- **No data:** arc is all `track`, hero shows `--`, and the meta line says what to do in `warn` (*set up feed*, *send a prompt*, *open claude once*). Old data is never dimmed, because it stays correct offline (countdowns tick, resets show 0%).
 - **Press:** usage keys toggle used/left. Tasks key cycles: overview, then each task in detail (folder, status, elapsed, to-dos).

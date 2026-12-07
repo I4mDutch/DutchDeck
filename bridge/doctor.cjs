@@ -37,6 +37,14 @@ else {
 if (!st.hookAt) { bad("task hook has never run"); info("Restart Claude Code after editing settings. If it still won't run, open /hooks in Claude Code to check they're loaded."); }
 else ok(`task hook ran ${ago(st.hookAt)} (${st.hookEvent})`);
 
+if (st.liveAt) {
+	const r = st.liveResult;
+	(r === "ok" ? ok : bad)(`live usage check ${ago(st.liveAt)}: ${r}`);
+	if (r === "no-login") info("No Claude Code login found. Run `claude` and log in with your Claude account.");
+	if (r === "expired") info("Login expired. Open `claude` once; it refreshes the login.");
+	if (r === "error") info("Network or Keychain problem. If macOS asked to allow Keychain access, choose Always Allow.");
+} else info("live usage check hasn't run yet (it runs while a 5H/7D key is on screen)");
+
 console.log("\nData the keys read");
 const u = read(path.join(home, ".claude", "dutchdeck-usage.json"));
 if (!u) bad("no usage file yet");
