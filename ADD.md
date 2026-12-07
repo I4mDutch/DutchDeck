@@ -109,7 +109,7 @@ Target layout (15-key Stream Deck; on other sizes keep the same order):
 **Which Claude sessions show up:** every Claude Code session running on your Mac. That means the terminal (`claude`), the VS Code and JetBrains extensions, and Code sessions in the Claude desktop app. They all read `~/.claude/settings.json`.
 **Not included:** regular chats on claude.ai, the Claude app or mobile, and Claude Code *cloud* sessions (claude.ai/code). Cloud sessions run on Anthropic's servers and don't read your Mac's settings. Including them would need a network connection and a login, which DutchDeck avoids on purpose.
 
-**When an agent needs you,** the key switches to attention mode: a pulsing **magenta** edge and glow, the waiting tasks' ring segments bright and everything else dimmed, the number counts how many need you, and the bottom line names the waiting task, marked `?`. It triggers when:
+**When an agent needs you,** the key switches to attention mode: a pulsing **magenta** edge and glow, the waiting tasks' ring segments bright and everything else dimmed, the number counts how many need you, and the bottom of the key names the waiting task. It triggers when:
 - Claude ends its turn by asking you something ("Do you want me to merge?")
 - Claude asks a multiple-choice question
 - a tool needs your approval
