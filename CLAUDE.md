@@ -30,7 +30,8 @@ Do all of these in the same change:
 3. **Render:** build the key from `ds.ts`. Reuse the arc or segmented ring so it matches the family.
 4. **Action:** add a class in `src/actions/`, register it in `src/plugin.ts`, add it to `manifest.json` with UUID `com.dutch.dutchdeck.<name>`.
 5. **Docs (required):**
-   - `ADD.md`: add a row to the buttons table, any setup step (where the bridge goes in that tool's config), where it sits on the deck layout, and troubleshooting rows.
+   - `ADD.md`: a row in the Buttons table; if the tool needs linking or a feed, a numbered setup step ("Link <tool>" / "Turn on the <tool> feed") placed before step "Put the buttons on your deck", renumbering later steps and every "step N" reference; an "Add <button>" subsection (needs, where on the layout, how to test, what pressing does); and troubleshooting rows.
+   - Keep the "Updating CLAUDE.md when you add buttons later" section of `ADD.md` true to this file.
    - `README.md`: one line under Keys.
    - `DESIGN.md`: only if the design system changed.
    - This file: update the layout list if new folders or patterns appeared.
