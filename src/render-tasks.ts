@@ -1,4 +1,4 @@
-import { arc, C, GEO_MINI, hero, key, segments, text } from "./ds";
+import { arc, C, hero, key, segments, T, text } from "./ds";
 import type { Status, Task } from "./tasks-file";
 
 export const STATUS: Record<Status, { color: string; word: string }> = {
@@ -28,9 +28,10 @@ function wrap(s: string, width: number, lines: number): string[] {
 }
 
 /**
- * Overview. Normal: segmented ring, hero = unfinished tasks, top 3 rows.
- * Attention (any task waiting on you): magenta pulsing tile edge, waiting segments bright
- * and everything else dimmed, hero = how many need you, waiting rows first.
+ * Overview, sized for a real key: segmented ring (one segment per task), a big count,
+ * and one line naming the task that matters most (list is pre-sorted, waiting first).
+ * Attention (any task waiting on you): magenta pulsing tile edge, waiting segments bright,
+ * everything else dimmed, count = how many need you.
  */
 export function renderTasks(tasks: Task[], phase: number, hooked = true): string {
 	const waiting = tasks.filter((t) => t.status === "waiting").length;
@@ -39,23 +40,18 @@ export function renderTasks(tasks: Task[], phase: number, hooked = true): string
 	const ring = segments(tasks.map((t) => ({
 		color: STATUS[t.status].color,
 		opacity: alert ? (t.status === "waiting" ? 0.55 + 0.45 * wave(phase * 1.5) : 0.25) : t.status === "working" ? pulse(phase) : 1,
-	})), GEO_MINI);
+	})));
 	const n = alert ? waiting : active;
 	const heroColor = alert ? C.ask : active ? C.ink : tasks.length ? C.ok : C.ink3;
-	let body = ring + hero(72, 61, String(n), "", heroColor, 30) +
-		text(72, 88, alert ? "NEEDS YOU" : "TASKS", { size: 11, fill: alert ? C.ask : C.claude, ls: 1.5 });
+	let body = ring +
+		text(72, 52, alert ? "WAITING" : "TASKS", { size: T.meta, weight: 800, fill: alert ? C.ask : C.claude, ls: 1 }) +
+		hero(72, 98, String(n), "", heroColor);
 	if (!tasks.length) {
-		return key(body + (hooked ? text(72, 116, "all clear", { size: 11, fill: C.ink3, weight: 600 }) : text(72, 116, "set up hooks", { size: 11, fill: C.warn, weight: 600 })));
+		return key(body + text(72, 134, hooked ? "all clear" : "set up hooks", { size: T.meta, fill: hooked ? C.ink2 : C.warn }));
 	}
-	tasks.slice(0, 3).forEach((t, i) => {
-		const y = 106 + i * 13, s = STATUS[t.status];
-		const dim = alert && t.status !== "waiting";
-		const right = t.status === "waiting" ? "?" : t.todos ? `${t.todos.done}/${t.todos.total}` : t.status === "done" ? "✓" : "";
-		body += `<circle cx="22" cy="${y - 4}" r="3.5" fill="${s.color}" opacity="${dim ? 0.3 : t.status === "working" ? pulse(phase + i).toFixed(2) : 1}"/>`;
-		body += text(30, y, clip(t.folder, 12), { size: 11, weight: t.status === "waiting" ? 800 : 600, fill: t.status === "waiting" ? C.ink : dim || t.status === "done" ? C.ink3 : C.ink2, anchor: "start" });
-		body += text(124, y, right, { size: 11, weight: 800, fill: dim ? C.ink3 : s.color, anchor: "end" });
-	});
-	if (tasks.length > 3) body += text(124, 88, `+${tasks.length - 3}`, { size: 11, fill: C.ink3, weight: 700, anchor: "end" });
+	const top = tasks[0], s = STATUS[top.status];
+	const mark = top.status === "waiting" ? "?" : top.todos ? ` ${top.todos.done}/${top.todos.total}` : top.status === "done" ? " ✓" : "";
+	body += text(72, 134, clip(top.folder, 12 - mark.length) + mark, { size: T.meta, weight: 800, fill: s.color === C.ink3 ? C.ink2 : s.color });
 	return key(body, alert ? wave(phase * 1.5) : undefined);
 }
 
@@ -63,22 +59,20 @@ export function renderTasks(tasks: Task[], phase: number, hooked = true): string
 export function renderTask(t: Task, index: number, total: number, phase: number): string {
 	const s = STATUS[t.status];
 	if (t.status === "waiting") {
-		const lines = wrap(t.ask || "Needs your input", 18, 3);
+		const lines = wrap(t.ask || "Needs your input", 13, 3);
 		return key(
-			text(72, 26, `${index + 1}/${total} · ${clip(t.folder, 11)}`, { size: 10, fill: C.ink2, weight: 600 }) +
-			text(72, 50, "NEEDS YOU", { size: 13, fill: C.ask, ls: 1 }) +
-			lines.map((l, i) => text(72, 76 + i * 16, l, { size: 12, weight: 700, fill: C.ink })).join("") +
-			text(72, 132, `waiting ${elapsed(t.since)}`, { size: 10, fill: C.ink3, weight: 600 }),
+			text(72, 32, clip(t.folder, 11), { size: T.meta, weight: 800, fill: C.ask }) +
+			lines.map((l, i) => text(72, 62 + i * 21, l, { size: T.meta, weight: 700, fill: C.ink })).join("") +
+			text(72, 130, `${elapsed(t.since)} · ${index + 1}/${total}`, { size: T.meta, weight: 600, fill: C.ink2 }),
 			wave(phase * 1.5),
 		);
 	}
 	const frac = t.todos?.total ? t.todos.done / t.todos.total : 1;
 	return key(
 		arc(frac, s.color, t.status === "working" ? pulse(phase) : 1) +
-		text(72, 50, `${index + 1}/${total}`, { size: 10, fill: C.ink3, weight: 600 }) +
-		text(72, 74, clip(t.folder, 9), { size: 17, weight: 800, fill: C.ink }) +
-		text(72, 92, t.todos ? `${t.todos.done}/${t.todos.total} todos` : elapsed(t.since), { size: 11, weight: 600, fill: C.ink2 }) +
-		text(72, 124, s.word, { size: 13, fill: s.color, ls: 1 }) +
-		text(72, 138, t.todos ? elapsed(t.since) : "", { size: 11, weight: 600, fill: C.ink3 }),
+		text(72, 50, `${index + 1}/${total}`, { size: T.meta, weight: 700, fill: C.ink3 }) +
+		text(72, 80, clip(t.folder, 9), { size: 20, weight: 800, fill: C.ink }) +
+		text(72, 104, t.todos ? `${t.todos.done}/${t.todos.total}` : elapsed(t.since), { size: T.label, weight: 800, fill: s.color }) +
+		text(72, 134, s.word, { size: T.meta, weight: 800, fill: s.color, ls: 1 }),
 	);
 }

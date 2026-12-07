@@ -6,6 +6,8 @@ export const C = {
 	ask: "#FF3EA5", // reserved: a Claude agent is waiting on you. Used nowhere else.
 };
 const FONT = `Inter, 'SF Pro Display', 'Segoe UI', Arial, sans-serif`;
+/** Type scale, sized for a real key (~1.5cm). Nothing on a key goes below META. */
+export const T = { hero: 46, label: 18, meta: 16 };
 
 export function pctColor(p: number): string {
 	return p >= 100 ? C.max : p >= 90 ? C.hot : p >= 70 ? C.warn : C.ok;
@@ -33,15 +35,14 @@ export function text(x: number, y: number, s: string, o: { size: number; weight?
 }
 
 /** Hero number with a small baseline unit, centered on x. */
-export function hero(x: number, y: number, value: string, unit = "", fill = C.ink, size = 40): string {
+export function hero(x: number, y: number, value: string, unit = "", fill = C.ink, size = T.hero): string {
 	if (value.length >= 3) size *= 0.8;
 	return `<text x="${x}" y="${y}" font-family="${FONT}" font-weight="800" fill="${fill}" text-anchor="middle" letter-spacing="-1"><tspan font-size="${size}">${esc(value)}</tspan><tspan font-size="${size * 0.45}" dx="1">${esc(unit)}</tspan></text>`;
 }
 
 // 270° arc, gap at 6 o'clock. Geometry is a parameter so every key shares the same shape.
 export type Geo = { cx: number; cy: number; r: number; w: number };
-export const GEO_FULL: Geo = { cx: 72, cy: 70, r: 50, w: 9 };
-export const GEO_MINI: Geo = { cx: 72, cy: 50, r: 31, w: 7 };
+export const GEO_FULL: Geo = { cx: 72, cy: 66, r: 56, w: 10 };
 const SWEEP = 270, START = 135;
 function arcPath(g: Geo, from: number, to: number): string {
 	const pt = (deg: number) => { const a = ((START + deg) * Math.PI) / 180; return [g.cx + g.r * Math.cos(a), g.cy + g.r * Math.sin(a)]; };
