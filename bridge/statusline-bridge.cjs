@@ -8,6 +8,7 @@ const fs = require("fs");
 const os = require("os");
 const path = require("path");
 const { execSync } = require("child_process");
+const heartbeat = require("./heartbeat.cjs");
 
 const OUT = process.env.DUTCHDECK_USAGE_FILE || path.join(os.homedir(), ".claude", "dutchdeck-usage.json");
 
@@ -30,6 +31,7 @@ process.stdin.on("end", () => {
 	try { input = JSON.parse(raw); } catch {}
 	const rl = input.rate_limits || {};
 	const fiveHour = win(rl.five_hour), sevenDay = win(rl.seven_day);
+	heartbeat({ statuslineAt: Date.now(), statuslineHasLimits: !!(fiveHour || sevenDay) });
 
 	if (fiveHour || sevenDay) {
 		let prev = {};

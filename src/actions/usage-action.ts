@@ -1,5 +1,5 @@
 import streamDeck, { action, KeyAction, KeyDownEvent, SingletonAction, WillAppearEvent, WillDisappearEvent } from "@elgato/streamdeck";
-import { readUsage, Usage } from "../usage-file";
+import { current, readStatus, readUsage, Usage } from "../usage-file";
 import { renderUsage } from "../render";
 
 type Settings = { showRemaining?: boolean };
@@ -28,7 +28,12 @@ abstract class UsageAction extends SingletonAction<Settings> {
 
 	private async refresh(): Promise<void> {
 		const usage = await readUsage();
-		const w = usage ? this.pick(usage) : null;
+		const w = usage ? current(this.pick(usage)) : null;
+		let hint: string | undefined;
+		if (!w) {
+			const st = await readStatus();
+			hint = !st.statuslineAt ? "set up feed" : !st.statuslineHasLimits ? "send a prompt" : "no data";
+		}
 		for (const a of this.actions) {
 			if (!a.isKey()) continue;
 			const settings = await (a as KeyAction<Settings>).getSettings();
@@ -38,6 +43,7 @@ abstract class UsageAction extends SingletonAction<Settings> {
 				resetsAt: w?.resetsAt ?? null,
 				showRemaining: !!settings.showRemaining,
 				updatedAt: usage?.updatedAt ?? null,
+				hint,
 			})).catch((e) => streamDeck.logger.error(e));
 		}
 	}
@@ -45,12 +51,12 @@ abstract class UsageAction extends SingletonAction<Settings> {
 
 @action({ UUID: "com.dutch.dutchdeck.usage5h" })
 export class Usage5h extends UsageAction {
-	protected label = "5 HOUR";
+	protected label = "5H";
 	protected pick = (u: Usage) => u.fiveHour;
 }
 
 @action({ UUID: "com.dutch.dutchdeck.usage7d" })
 export class Usage7d extends UsageAction {
-	protected label = "7 DAY";
+	protected label = "7D";
 	protected pick = (u: Usage) => u.sevenDay;
 }

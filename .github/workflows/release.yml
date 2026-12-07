@@ -1,0 +1,30 @@
+name: Release
+# Every merge to `final` publishes a ready-to-install .streamDeckPlugin file.
+on:
+  push:
+    branches: [final]
+permissions:
+  contents: write
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 20, cache: npm }
+      - run: npm ci
+      - run: npm test
+      - name: Stamp version
+        run: |
+          VERSION="0.1.${{ github.run_number }}"
+          echo "VERSION=$VERSION" >> "$GITHUB_ENV"
+          jq --arg v "$VERSION.0" '.Version = $v' com.dutch.dutchdeck.sdPlugin/manifest.json > m.json && mv m.json com.dutch.dutchdeck.sdPlugin/manifest.json
+      - run: npm run package
+      - uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v${{ env.VERSION }}
+          name: DutchDeck v${{ env.VERSION }}
+          make_latest: true
+          files: dist/com.dutch.dutchdeck.streamDeckPlugin
+          body: |
+            Download **com.dutch.dutchdeck.streamDeckPlugin** below and double-click it. Installing over an older version updates it in place.

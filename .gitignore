@@ -2,3 +2,5 @@ node_modules/
 com.dutch.dutchdeck.sdPlugin/bin/
 com.dutch.dutchdeck.sdPlugin/logs/
 *.streamDeckPlugin
+com.dutch.dutchdeck.sdPlugin/bridge/
+dist/

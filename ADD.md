@@ -1,6 +1,6 @@
 # Adding DutchDeck buttons to your Stream Deck
 
-Follow these steps once. After that, new buttons show up after a rebuild (step 4).
+Follow these steps once. After that, new buttons arrive by installing the newest release (step 3).
 
 ## Buttons
 
@@ -12,8 +12,7 @@ Follow these steps once. After that, new buttons show up after a rebuild (step 4
 
 ## 1. What you need
 - The Stream Deck app, version 6.5 or newer (Mac or Windows)
-- Node.js 20 or newer (`node -v` to check)
-- Git
+- Node.js 20 or newer, which Claude Code already needs (`node -v` to check)
 - A Claude **Pro or Max** subscription. Usage numbers only exist for subscription logins.
 
 ## 2. Link Claude Code to your Claude account
@@ -32,55 +31,52 @@ The buttons read what Claude Code reports about *your* account, so Claude Code m
 
 How the link works: DutchDeck never sees your password, login token or API key. Claude Code hands its own status data to two small scripts (steps 5 and 6), the scripts write it to files under `~/.claude/`, and the Stream Deck plugin reads those files. Nothing leaves your computer and no tokens are spent.
 
-## 3. Get the code
-```bash
-git clone https://github.com/I4mDutch/DutchDeck.git
-```
-```bash
-cd DutchDeck
-```
-```bash
-npm install
-```
+## 3. Install DutchDeck (no building needed)
+1. Download the latest plugin file:
+   **https://github.com/I4mDutch/DutchDeck/releases/latest/download/com.dutch.dutchdeck.streamDeckPlugin**
+2. Double-click it. The Stream Deck app opens and installs it. A **DutchDeck** category appears in the action list.
 
-## 4. Build and link the plugin
-```bash
-npm run build
-```
-```bash
-npm run link
-```
-`link` registers the plugin folder with the Stream Deck app. Quit and reopen the Stream Deck app. A **DutchDeck** category now appears in the action list on the right.
+The file contains everything: the plugin and both Claude Code bridge scripts. You don't need the repo, Node build tools, or `npm run link`.
 
-After you pull new code later, run `npm run build` again and restart the Stream Deck app.
+**Updating:** every change merged into `final` publishes a new release automatically (see [Releases](https://github.com/I4mDutch/DutchDeck/releases)). Download it from the same link and double-click. It replaces the old version, and your keys and settings stay.
 
-> Prefer a one-file install? `npm run pack` makes `com.dutch.dutchdeck.streamDeckPlugin`. Double-click it to install. Repack after every update.
+## 4. Point Claude Code at the installed bridges
+The bridges install to (on your Mac):
+```
+/Users/caden/Library/Application Support/com.elgato.StreamDeck/Plugins/com.dutch.dutchdeck.sdPlugin/bridge/
+```
+Your `~/.claude/settings.json` currently points at the repo folder (`/Users/caden/Keep/!DutchDeck/...`). Switch it to the installed copy, so the bridges update with every release. Replace your `statusLine` and `hooks` blocks with these. Keep `model`, `theme`, `permissions` and anything else as they are.
 
 ## 5. Turn on the usage feed (5H and 7D buttons)
-Open `~/.claude/settings.json` (on Windows: `%USERPROFILE%\.claude\settings.json`) and add:
 ```json
-{
-  "statusLine": { "type": "command", "command": "node /ABSOLUTE/PATH/TO/DutchDeck/bridge/statusline-bridge.cjs" }
-}
+"statusLine": {
+  "type": "command",
+  "command": "node \"/Users/caden/Library/Application Support/com.elgato.StreamDeck/Plugins/com.dutch.dutchdeck.sdPlugin/bridge/statusline-bridge.cjs\""
+},
 ```
-- Use your real path. On Windows, use forward slashes: `C:/Users/you/DutchDeck/...`
-- Already have a status line? Set the environment variable `DUTCHDECK_CHAIN` to your old command. The bridge saves the numbers, then runs your old status line so it still shows.
+The `\"` quotes are needed because "Application Support" has a space.
+Already have another status line? Set the environment variable `DUTCHDECK_CHAIN` to your old command. The bridge saves the numbers, then runs your old status line so it still shows.
 
 ## 6. Turn on the task feed (Tasks button)
-In the same file, add a `hooks` section. If you already have one, add these entries to it instead of replacing it.
 ```json
-{
-  "hooks": {
-    "SessionStart":     [{ "hooks": [{ "type": "command", "command": "node /ABSOLUTE/PATH/TO/DutchDeck/bridge/task-hook.cjs" }] }],
-    "UserPromptSubmit": [{ "hooks": [{ "type": "command", "command": "node /ABSOLUTE/PATH/TO/DutchDeck/bridge/task-hook.cjs" }] }],
-    "PostToolUse":      [{ "matcher": "*", "hooks": [{ "type": "command", "command": "node /ABSOLUTE/PATH/TO/DutchDeck/bridge/task-hook.cjs" }] }],
-    "Notification":     [{ "hooks": [{ "type": "command", "command": "node /ABSOLUTE/PATH/TO/DutchDeck/bridge/task-hook.cjs" }] }],
-    "Stop":             [{ "hooks": [{ "type": "command", "command": "node /ABSOLUTE/PATH/TO/DutchDeck/bridge/task-hook.cjs" }] }],
-    "SessionEnd":       [{ "hooks": [{ "type": "command", "command": "node /ABSOLUTE/PATH/TO/DutchDeck/bridge/task-hook.cjs" }] }]
-  }
+"hooks": {
+    "SessionStart":     [{ "hooks": [{ "type": "command", "command": "node \"/Users/caden/Library/Application Support/com.elgato.StreamDeck/Plugins/com.dutch.dutchdeck.sdPlugin/bridge/task-hook.cjs\"" }] }],
+    "UserPromptSubmit": [{ "hooks": [{ "type": "command", "command": "node \"/Users/caden/Library/Application Support/com.elgato.StreamDeck/Plugins/com.dutch.dutchdeck.sdPlugin/bridge/task-hook.cjs\"" }] }],
+    "PostToolUse":      [{ "matcher": "*", "hooks": [{ "type": "command", "command": "node \"/Users/caden/Library/Application Support/com.elgato.StreamDeck/Plugins/com.dutch.dutchdeck.sdPlugin/bridge/task-hook.cjs\"" }] }],
+    "Notification":     [{ "hooks": [{ "type": "command", "command": "node \"/Users/caden/Library/Application Support/com.elgato.StreamDeck/Plugins/com.dutch.dutchdeck.sdPlugin/bridge/task-hook.cjs\"" }] }],
+    "Stop":             [{ "hooks": [{ "type": "command", "command": "node \"/Users/caden/Library/Application Support/com.elgato.StreamDeck/Plugins/com.dutch.dutchdeck.sdPlugin/bridge/task-hook.cjs\"" }] }],
+    "SessionEnd":       [{ "hooks": [{ "type": "command", "command": "node \"/Users/caden/Library/Application Support/com.elgato.StreamDeck/Plugins/com.dutch.dutchdeck.sdPlugin/bridge/task-hook.cjs\"" }] }]
 }
 ```
-Already-open Claude Code sessions pick this up after a restart.
+Restart any open Claude Code sessions afterward.
+
+### Check it works
+1. Quit every Claude Code session, start a new one, and **send a prompt**. The 5H/7D numbers only arrive after Claude's first reply in a session.
+2. Run the checkup in Terminal:
+   ```bash
+   node "/Users/caden/Library/Application Support/com.elgato.StreamDeck/Plugins/com.dutch.dutchdeck.sdPlugin/bridge/doctor.cjs"
+   ```
+   Every line should be ✅. Each ❌ says what to fix.
 
 ## 7. Put the buttons on your deck
 
@@ -126,12 +122,15 @@ You can drag a button onto more than one key or profile. Each copy remembers its
 ## Troubleshooting
 | You see | Fix |
 |---|---|
-| No DutchDeck category | Run `git pull`, `npm run build`, `npm run validate` (must say *Validation successful*), then `npm run link`, then fully quit the Stream Deck app (menu bar icon, then Quit) and reopen it |
-| `--` / "no data" on 5H or 7D | Check the `statusLine` path in step 5. Make sure you're logged in with Pro or Max, not an API key. |
+| Key says **set up feed** / **set up hooks** | Claude Code has never run the bridge. Check the paths in steps 5 and 6, quit and restart Claude Code, then run the checkup. |
+| Key says **send a prompt** | Setup is working. Send a prompt and wait for the reply. |
+| No DutchDeck category | Download the latest release again and double-click it. Then fully quit the Stream Deck app (menu bar icon, then Quit) and reopen it. |
+| Still `--` after a reply | Run `/status` in Claude Code. It must show your Claude account, not an API key. Then run the checkup. |
 | "stale" on 5H or 7D | Normal when no Claude Code session has run for 30 min. It updates on your next prompt. |
 | Tasks stuck at 0 | Check the hook paths in step 6, then restart Claude Code |
 | A finished task won't go away | Done tasks clear after 15 min. Sessions silent for 3 hours are dropped. |
-| Plugin logs | `com.dutch.dutchdeck.sdPlugin/logs/` |
+| Plugin logs | `~/Library/Application Support/com.elgato.StreamDeck/Plugins/com.dutch.dutchdeck.sdPlugin/logs/` |
+| Keys stopped updating after you deleted the repo folder | Your settings still point at the repo. Use the paths in steps 5 and 6. |
 
 ## Updating CLAUDE.md when you add buttons later
 `CLAUDE.md` is the rulebook Claude Code reads before changing this project. Whenever a new button is added, whether it's for Claude Code or another tool (Spotify, GitHub, a timer, your calendar):
@@ -148,6 +147,16 @@ Quick prompt to keep both files in sync after any change:
 ```
 Review CLAUDE.md and ADD.md against the current code and buttons. Update anything out of date.
 ```
+
+## For development only: build from source
+Only needed if you're changing the code yourself:
+```bash
+npm install
+```
+```bash
+npm run package
+```
+That makes `dist/com.dutch.dutchdeck.streamDeckPlugin`. Double-click it like a release. (`npm run link` still works for live development.)
 
 ## Privacy
 Everything stays on your computer. The bridges write small JSON files under `~/.claude/` and the plugin reads them. No tokens, API keys, credentials or network calls.

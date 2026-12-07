@@ -2,6 +2,7 @@
 // Claude Code hook: records each session's status for the DutchDeck Tasks key.
 // Local file writes only. No credentials, no network, no tokens.
 const fs = require("fs"), os = require("os"), path = require("path");
+const heartbeat = require("./heartbeat.cjs");
 const DIR = process.env.DUTCHDECK_TASKS_DIR || path.join(os.homedir(), ".claude", "dutchdeck", "tasks");
 
 let raw = "";
@@ -9,6 +10,7 @@ process.stdin.on("data", (d) => (raw += d));
 process.stdin.on("end", () => {
 	let e; try { e = JSON.parse(raw); } catch { return; }
 	if (!e.session_id) return;
+	heartbeat({ hookAt: Date.now(), hookEvent: e.hook_event_name });
 	fs.mkdirSync(DIR, { recursive: true });
 	const file = path.join(DIR, e.session_id.replace(/[^\w-]/g, "") + ".json");
 	if (e.hook_event_name === "SessionEnd") { try { fs.unlinkSync(file); } catch {} return; }

@@ -15,3 +15,15 @@ export async function readUsage(): Promise<Usage | null> {
 		return null;
 	}
 }
+
+export const STATUS_FILE = join(homedir(), ".claude", "dutchdeck", "status.json");
+export type BridgeStatus = { statuslineAt?: number; statuslineHasLimits?: boolean; hookAt?: number; hookEvent?: string };
+export async function readStatus(): Promise<BridgeStatus> {
+	try { return JSON.parse(await readFile(STATUS_FILE, "utf8")); } catch { return {}; }
+}
+
+/** Claude Code drops a window once it resets, so treat a passed reset as a fresh 0%. */
+export function current(w: Window | null, now = Date.now()): Window | null {
+	if (!w) return null;
+	return w.resetsAt && w.resetsAt < now ? { usedPct: 0, resetsAt: null } : w;
+}
