@@ -6,7 +6,7 @@ Follow these steps once. After that, new buttons arrive by installing the newest
 
 | Button | What it shows | Needs |
 |---|---|---|
-| **Claude Active Tasks** | One ring segment per Claude Code session (working, needs you, done) and to-do progress | Task hook (step 6) |
+| **Claude Active Tasks** | One ring segment per Claude Code session (working, needs you, done) and to-do progress. Turns magenta when an agent is waiting on you. | Task hook (step 6) |
 | **Claude 5-Hour Limit** | % of your 5-hour limit used, and when it resets | Status line bridge (step 5) |
 | **Claude 7-Day Limit** | % of your weekly limit used, and when it resets | Status line bridge (step 5) |
 
@@ -60,12 +60,16 @@ Already have another status line? Set the environment variable `DUTCHDECK_CHAIN`
 ## 6. Turn on the task feed (Tasks button)
 ```json
 "hooks": {
-    "SessionStart":     [{ "hooks": [{ "type": "command", "command": "node \"/Users/caden/Library/Application Support/com.elgato.StreamDeck/Plugins/com.dutch.dutchdeck.sdPlugin/bridge/task-hook.cjs\"" }] }],
-    "UserPromptSubmit": [{ "hooks": [{ "type": "command", "command": "node \"/Users/caden/Library/Application Support/com.elgato.StreamDeck/Plugins/com.dutch.dutchdeck.sdPlugin/bridge/task-hook.cjs\"" }] }],
-    "PostToolUse":      [{ "matcher": "*", "hooks": [{ "type": "command", "command": "node \"/Users/caden/Library/Application Support/com.elgato.StreamDeck/Plugins/com.dutch.dutchdeck.sdPlugin/bridge/task-hook.cjs\"" }] }],
-    "Notification":     [{ "hooks": [{ "type": "command", "command": "node \"/Users/caden/Library/Application Support/com.elgato.StreamDeck/Plugins/com.dutch.dutchdeck.sdPlugin/bridge/task-hook.cjs\"" }] }],
-    "Stop":             [{ "hooks": [{ "type": "command", "command": "node \"/Users/caden/Library/Application Support/com.elgato.StreamDeck/Plugins/com.dutch.dutchdeck.sdPlugin/bridge/task-hook.cjs\"" }] }],
-    "SessionEnd":       [{ "hooks": [{ "type": "command", "command": "node \"/Users/caden/Library/Application Support/com.elgato.StreamDeck/Plugins/com.dutch.dutchdeck.sdPlugin/bridge/task-hook.cjs\"" }] }]
+    "SessionStart":      [{ "hooks": [{ "type": "command", "command": "node \"/Users/caden/Library/Application Support/com.elgato.StreamDeck/Plugins/com.dutch.dutchdeck.sdPlugin/bridge/task-hook.cjs\"" }] }],
+    "UserPromptSubmit":  [{ "hooks": [{ "type": "command", "command": "node \"/Users/caden/Library/Application Support/com.elgato.StreamDeck/Plugins/com.dutch.dutchdeck.sdPlugin/bridge/task-hook.cjs\"" }] }],
+    "PreToolUse":        [{ "matcher": "AskUserQuestion", "hooks": [{ "type": "command", "command": "node \"/Users/caden/Library/Application Support/com.elgato.StreamDeck/Plugins/com.dutch.dutchdeck.sdPlugin/bridge/task-hook.cjs\"" }] }],
+    "PostToolUse":       [{ "matcher": "*", "hooks": [{ "type": "command", "command": "node \"/Users/caden/Library/Application Support/com.elgato.StreamDeck/Plugins/com.dutch.dutchdeck.sdPlugin/bridge/task-hook.cjs\"" }] }],
+    "PermissionRequest": [{ "matcher": "*", "hooks": [{ "type": "command", "command": "node \"/Users/caden/Library/Application Support/com.elgato.StreamDeck/Plugins/com.dutch.dutchdeck.sdPlugin/bridge/task-hook.cjs\"" }] }],
+    "Notification":      [{ "hooks": [{ "type": "command", "command": "node \"/Users/caden/Library/Application Support/com.elgato.StreamDeck/Plugins/com.dutch.dutchdeck.sdPlugin/bridge/task-hook.cjs\"" }] }],
+    "Elicitation":       [{ "hooks": [{ "type": "command", "command": "node \"/Users/caden/Library/Application Support/com.elgato.StreamDeck/Plugins/com.dutch.dutchdeck.sdPlugin/bridge/task-hook.cjs\"" }] }],
+    "ElicitationResult": [{ "hooks": [{ "type": "command", "command": "node \"/Users/caden/Library/Application Support/com.elgato.StreamDeck/Plugins/com.dutch.dutchdeck.sdPlugin/bridge/task-hook.cjs\"" }] }],
+    "Stop":              [{ "hooks": [{ "type": "command", "command": "node \"/Users/caden/Library/Application Support/com.elgato.StreamDeck/Plugins/com.dutch.dutchdeck.sdPlugin/bridge/task-hook.cjs\"" }] }],
+    "SessionEnd":        [{ "hooks": [{ "type": "command", "command": "node \"/Users/caden/Library/Application Support/com.elgato.StreamDeck/Plugins/com.dutch.dutchdeck.sdPlugin/bridge/task-hook.cjs\"" }] }]
 }
 ```
 Restart any open Claude Code sessions afterward.
@@ -101,6 +105,17 @@ Target layout (15-key Stream Deck; on other sizes keep the same order):
 2. Open the **DutchDeck** category and drag **Claude Active Tasks** to the key right of Back.
 3. Test: start Claude Code in two different folders and send a prompt in each. The ring splits into two orange segments and the number shows 2.
 4. Press the key to step through each task. Press until you return to the overview.
+
+**Which Claude sessions show up:** every Claude Code session running on your Mac. That means the terminal (`claude`), the VS Code and JetBrains extensions, and Code sessions in the Claude desktop app. They all read `~/.claude/settings.json`.
+**Not included:** regular chats on claude.ai, the Claude app or mobile, and Claude Code *cloud* sessions (claude.ai/code). Cloud sessions run on Anthropic's servers and don't read your Mac's settings. Including them would need a network connection and a login, which DutchDeck avoids on purpose.
+
+**When an agent needs you,** the key switches to attention mode: a pulsing **magenta** edge and glow, the waiting tasks' ring segments bright and everything else dimmed, the number counts how many need you, and those rows jump to the top marked `?`. It triggers when:
+- Claude ends its turn by asking you something ("Do you want me to merge?")
+- Claude asks a multiple-choice question
+- a tool needs your approval
+- an MCP server asks for input
+
+Press the key once to see what it's asking. It goes back to normal as soon as you reply.
 
 ### Add Claude 5-Hour Limit
 1. Needs: step 5 done.

@@ -16,12 +16,31 @@ process.stdin.on("end", () => {
 	if (e.hook_event_name === "SessionEnd") { try { fs.unlinkSync(file); } catch {} return; }
 
 	let t = {}; try { t = JSON.parse(fs.readFileSync(file, "utf8")); } catch {}
-	const set = (status) => { if (t.status !== status) t.since = Date.now(); t.status = status; };
+	const set = (status, ask) => {
+		if (t.status !== status) t.since = Date.now();
+		t.status = status;
+		if (status === "waiting") t.ask = clip(ask || t.ask || "Needs your input"); else delete t.ask;
+	};
+	const input = e.tool_input || {};
 	switch (e.hook_event_name) {
 		case "SessionStart": set("idle"); break;
-		case "UserPromptSubmit": case "PreToolUse": case "PostToolUse": case "SubagentStop": set("working"); break;
-		case "Notification": set("waiting"); break;
-		case "Stop": set("done"); break;
+		case "UserPromptSubmit": case "ElicitationResult": set("working"); break;
+		case "PreToolUse":
+			if (e.tool_name === "AskUserQuestion") set("waiting", input.questions?.[0]?.question || input.question);
+			else if (t.status !== "waiting") set("working");
+			break;
+		case "PostToolUse": case "SubagentStop": set("working"); break;
+		case "PermissionRequest": set("waiting", `Approve ${e.tool_name || "tool"}?`); break;
+		case "Elicitation": set("waiting", e.message || "Input requested"); break;
+		case "Notification":
+			// idle_prompt fires on every finished session after 60s, so it is not a "needs you" signal.
+			if (NEEDS_YOU.has(e.notification_type) || (!e.notification_type && /permission|waiting|input/i.test(e.message || ""))) set("waiting", e.message);
+			break;
+		case "Stop": {
+			const q = question(e.last_assistant_message);
+			q ? set("waiting", q) : set("done");
+			break;
+		}
 	}
 	if (e.hook_event_name === "PostToolUse") trackTodos(t, e);
 	t.folder = path.basename(e.cwd || t.folder || "session");
@@ -61,4 +80,19 @@ function taskId(r) {
 	}
 	const m = String(r).match(/#\s*(\w+)|task\s+(?:id\s*:?\s*)?(\d+)/i);
 	return m ? m[1] || m[2] : null;
+}
+
+const NEEDS_YOU = new Set(["permission_prompt", "elicitation_dialog", "elicitation_url_dialog", "agent_needs_input"]);
+const clip = (x) => { x = String(x).replace(/\s+/g, " ").trim(); return x.length > 140 ? x.slice(0, 139) + "…" : x; };
+
+/** If Claude's final message ends by asking you something, return that question. */
+function question(msg) {
+	if (!msg || typeof msg !== "string") return null;
+	const text = msg.replace(/```[\s\S]*?```/g, " ").trim();
+	const tail = text.split(/\n+/).map((l) => l.trim()).filter(Boolean).slice(-3).join(" ");
+	const sentences = tail.match(/[^.!?]+[.!?]*/g) || [];
+	const last = (sentences.pop() || "").trim();
+	if (last.endsWith("?")) return last;
+	if (/\b(should I|want me to|would you like|shall I|let me know (if|whether|which)|which (one|option) do you)\b/i.test(tail)) return last || tail;
+	return null;
 }

@@ -3,6 +3,7 @@ export const C = {
 	bg: "#0E0E0F", tile: "#18181A", line: "#262629", track: "#2A2A2E",
 	ink: "#F4F4F5", ink2: "#A1A1AA", ink3: "#5B5B63",
 	ok: "#34D27B", warn: "#FFC53D", hot: "#FF8A3D", max: "#FF4D4F", claude: "#D97757",
+	ask: "#FF3EA5", // reserved: a Claude agent is waiting on you. Used nowhere else.
 };
 const FONT = `Inter, 'SF Pro Display', 'Segoe UI', Arial, sans-serif`;
 
@@ -12,11 +13,18 @@ export function pctColor(p: number): string {
 
 export const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]!);
 
-export function key(body: string): string {
+/** alert (0..1): attention mode. Tile edge and glow in `ask`, at that intensity (pulse it). */
+export function key(body: string, alert?: number): string {
+	const a = alert ?? 0;
+	const glow = a > 0
+		? `<defs><radialGradient id="g" cx="50%" cy="50%" r="60%"><stop offset="60%" stop-color="${C.ask}" stop-opacity="0"/><stop offset="100%" stop-color="${C.ask}" stop-opacity="${(0.35 * a).toFixed(2)}"/></radialGradient></defs>
+<rect x="4" y="4" width="136" height="136" rx="22" fill="url(#g)"/>
+<rect x="5.5" y="5.5" width="133" height="133" rx="21" fill="none" stroke="${C.ask}" stroke-width="3" opacity="${(0.4 + 0.6 * a).toFixed(2)}"/>`
+		: "";
 	const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="144" height="144" viewBox="0 0 144 144">
 <rect width="144" height="144" fill="${C.bg}"/>
 <rect x="4" y="4" width="136" height="136" rx="22" fill="${C.tile}" stroke="${C.line}"/>
-${body}</svg>`;
+${glow}${body}</svg>`;
 	return `data:image/svg+xml;base64,${Buffer.from(svg).toString("base64")}`;
 }
 

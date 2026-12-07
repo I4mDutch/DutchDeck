@@ -4,7 +4,7 @@ import { join } from "node:path";
 
 export const TASKS_DIR = process.env.DUTCHDECK_TASKS_DIR ?? join(homedir(), ".claude", "dutchdeck", "tasks");
 export type Status = "working" | "waiting" | "done" | "idle";
-export type Task = { id: string; folder: string; status: Status; since: number; updatedAt: number; todos?: { done: number; total: number } };
+export type Task = { id: string; folder: string; status: Status; since: number; updatedAt: number; todos?: { done: number; total: number }; ask?: string };
 
 const DONE_TTL = 15 * 60 * 1000;   // finished tasks stay visible 15 min
 const DEAD_TTL = 3 * 60 * 60 * 1000; // anything silent for 3h is dropped
