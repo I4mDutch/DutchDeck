@@ -6,6 +6,8 @@ export const C = {
 	ask: "#FF3EA5", // reserved: a Claude agent is waiting on you. Used nowhere else.
 };
 const FONT = `Inter, 'SF Pro Display', 'Segoe UI', Arial, sans-serif`;
+/** Type scale, sized for a real key (~1.5cm). Nothing on a key goes below META. */
+export const T = { hero: 50, label: 18, meta: 16 };
 
 export function pctColor(p: number): string {
 	return p >= 100 ? C.max : p >= 90 ? C.hot : p >= 70 ? C.warn : C.ok;
@@ -13,35 +15,36 @@ export function pctColor(p: number): string {
 
 export const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]!);
 
-/** alert (0..1): attention mode. Tile edge and glow in `ask`, at that intensity (pulse it). */
+/** alert (0..1): attention mode. A solid `ask` edge at that intensity (pulse it). No glow. */
 export function key(body: string, alert?: number): string {
 	const a = alert ?? 0;
-	const glow = a > 0
-		? `<defs><radialGradient id="g" cx="50%" cy="50%" r="60%"><stop offset="60%" stop-color="${C.ask}" stop-opacity="0"/><stop offset="100%" stop-color="${C.ask}" stop-opacity="${(0.35 * a).toFixed(2)}"/></radialGradient></defs>
-<rect x="4" y="4" width="136" height="136" rx="22" fill="url(#g)"/>
-<rect x="5.5" y="5.5" width="133" height="133" rx="21" fill="none" stroke="${C.ask}" stroke-width="3" opacity="${(0.4 + 0.6 * a).toFixed(2)}"/>`
+	const edge = a > 0
+		? `<rect x="5.5" y="5.5" width="133" height="133" rx="21" fill="none" stroke="${C.ask}" stroke-width="3" opacity="${(0.45 + 0.55 * a).toFixed(2)}"/>`
 		: "";
 	const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="144" height="144" viewBox="0 0 144 144">
 <rect width="144" height="144" fill="${C.bg}"/>
 <rect x="4" y="4" width="136" height="136" rx="22" fill="${C.tile}" stroke="${C.line}"/>
-${glow}${body}</svg>`;
+${edge}${body}</svg>`;
 	return `data:image/svg+xml;base64,${Buffer.from(svg).toString("base64")}`;
 }
 
-export function text(x: number, y: number, s: string, o: { size: number; weight?: number; fill?: string; anchor?: string; ls?: number }): string {
-	return `<text x="${x}" y="${y}" font-family="${FONT}" font-size="${o.size}" font-weight="${o.weight ?? 700}" fill="${o.fill ?? C.ink}" text-anchor="${o.anchor ?? "middle"}" letter-spacing="${o.ls ?? 0}">${esc(s)}</text>`;
+export function text(x: number, y: number, s: string, o: { size?: number; weight?: number; fill?: string; anchor?: string; ls?: number }): string {
+	return `<text x="${x}" y="${y}" font-family="${FONT}" font-size="${o.size ?? T.meta}" font-weight="${o.weight ?? 600}" fill="${o.fill ?? C.ink}" text-anchor="${o.anchor ?? "middle"}" letter-spacing="${o.ls ?? 0}" style="font-variant-numeric:tabular-nums">${esc(s)}</text>`;
 }
 
-/** Hero number with a small baseline unit, centered on x. */
-export function hero(x: number, y: number, value: string, unit = "", fill = C.ink, size = 40): string {
+/** Hero figure, white by default: the arc carries the color. Unit is smaller and grey. */
+export function hero(x: number, y: number, value: string, unit = "", fill = C.ink, size = T.hero): string {
 	if (value.length >= 3) size *= 0.8;
-	return `<text x="${x}" y="${y}" font-family="${FONT}" font-weight="800" fill="${fill}" text-anchor="middle" letter-spacing="-1"><tspan font-size="${size}">${esc(value)}</tspan><tspan font-size="${size * 0.45}" dx="1">${esc(unit)}</tspan></text>`;
+	return `<text x="${x}" y="${y}" font-family="${FONT}" font-weight="700" fill="${fill}" text-anchor="middle" letter-spacing="-0.5" style="font-variant-numeric:tabular-nums"><tspan font-size="${size}">${esc(value)}</tspan><tspan font-size="${Math.round(size * 0.4)}" font-weight="600" fill="${C.ink2}" dx="2">${esc(unit)}</tspan></text>`;
 }
+
+/** Status dot (task lists). */
+export const dot = (x: number, y: number, color: string, opacity = 1) =>
+	`<circle cx="${x}" cy="${y}" r="4" fill="${color}" opacity="${opacity.toFixed(2)}"/>`;
 
 // 270° arc, gap at 6 o'clock. Geometry is a parameter so every key shares the same shape.
 export type Geo = { cx: number; cy: number; r: number; w: number };
-export const GEO_FULL: Geo = { cx: 72, cy: 70, r: 50, w: 9 };
-export const GEO_MINI: Geo = { cx: 72, cy: 50, r: 31, w: 7 };
+export const GEO_FULL: Geo = { cx: 72, cy: 66, r: 56, w: 10 };
 const SWEEP = 270, START = 135;
 function arcPath(g: Geo, from: number, to: number): string {
 	const pt = (deg: number) => { const a = ((START + deg) * Math.PI) / 180; return [g.cx + g.r * Math.cos(a), g.cy + g.r * Math.sin(a)]; };
@@ -54,7 +57,10 @@ const stroke = (g: Geo, d: string, color: string, opacity = 1) =>
 /** The signature gauge: track plus a fill from 0..1. */
 export function arc(frac: number, color: string, opacity = 1, g = GEO_FULL): string {
 	const f = Math.min(1, Math.max(0, frac));
-	return stroke(g, arcPath(g, 0, SWEEP), C.track) + (f > 0.005 ? stroke(g, arcPath(g, 0, SWEEP * f), color, opacity) : "");
+	if (f <= 0.005) return stroke(g, arcPath(g, 0, SWEEP), C.track);
+	const a = ((START + SWEEP * f) * Math.PI) / 180;
+	const needle = `<circle cx="${(g.cx + g.r * Math.cos(a)).toFixed(2)}" cy="${(g.cy + g.r * Math.sin(a)).toFixed(2)}" r="${g.w * 0.28}" fill="${C.ink}"/>`;
+	return stroke(g, arcPath(g, 0, SWEEP), C.track) + stroke(g, arcPath(g, 0, SWEEP * f), color, opacity) + (f < 0.995 ? needle : "");
 }
 
 /** Segmented ring: one segment per item. */

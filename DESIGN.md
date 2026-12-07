@@ -7,8 +7,8 @@ One system across all keys (5H, 7D, Tasks). All primitives live in `src/ds.ts`; 
 - 12px safe margin. Everything aligns to a 4px grid.
 
 ## Type
-- One family: system sans (`Inter, SF Pro, Segoe UI, Arial`). Numerals are heavy (800) and tight (-1 tracking).
-- 3 sizes only: **Hero 40** (the one number that matters), **Label 13 / 700** (5H, 7D, TASKS), **Meta 11 / 600** (countdowns, folder names).
+- One family: system sans (`Inter, SF Pro, Segoe UI, Arial`). Hero numerals 700 with -0.5 tracking; everything else 600, no tracking.
+- 3 sizes only (`T` in `ds.ts`), sized for a real ~1.5cm key: **Hero 50 / 700** (white; the arc carries the color), **Label 18 / 700** (5h, 7d, lowercase, in the arc's gap), **Meta 16 / 600** (countdowns, folder names, the word under the hero). Nothing below 16, no all-caps tracked labels, tabular figures.
 - Units (`%`) render at 45% of hero size and sit on the baseline, like the reference.
 
 ## Color = meaning, never decoration
@@ -24,14 +24,14 @@ One system across all keys (5H, 7D, Tasks). All primitives live in `src/ds.ts`; 
 | `track` | `#2A2A2E` | empty gauge/bar track |
 
 ## Signature element: the 270° arc
-Every key is built on the same open-bottom arc (gap at 6 o'clock, round caps, 9px stroke):
-- **Usage keys:** the arc fills with % used. Hero % in the center; label (5H / 7D) in `claude` orange at the gap; reset countdown below it.
-- **Tasks key:** the same arc, split into **segments, one per task**, each colored by its status. Working segments breathe (opacity pulses). The hero number is the count of active tasks. Below it, up to 3 status rows: dot + folder name + to-do progress (`3/7`).
+Every key is one gauge. Only the arc is colored; text stays white/grey. A small white needle dot marks the end of the fill (the signature). Built on the same open-bottom arc (`GEO_FULL`: r56, 10px stroke, gap at 6 o'clock, round caps):
+- **Usage keys:** the arc fills with % used. White hero % in the center, reset countdown inside the dial under it in grey, label (5h / 7d) in `claude` orange in the gap.
+- **Tasks key:** the same arc, split into **segments, one per task**, each colored by its status. Working segments breathe (opacity pulses). White hero = count of active tasks, "tasks" under it. The gap names the most important task (waiting first) with a status dot.
 
 So at a glance the three keys read as one family: same ring, same hero, same label slot, same color meanings.
 
 ## Attention mode
-When any task is waiting on Dutch, the Tasks key gets a magenta tile edge and inner glow (`key(body, alert)`) pulsing about every 3s. Waiting ring segments go bright, every other segment drops to 25%, the hero becomes the waiting count with the label NEEDS YOU, and waiting rows sort first with a `?`. The detail view shows the question itself. Any future key that represents something waiting on Dutch uses the same mode.
+When any task is waiting on Dutch, the Tasks key gets a solid magenta tile edge (`key(body, alert)`, no glow) pulsing about every 3s. Waiting ring segments go bright, every other segment drops to 25%, the hero becomes the waiting count in magenta with "waiting" under it, and the gap names the waiting task. The detail view shows the question left-aligned like a message. The detail view shows the question itself. Any future key that represents something waiting on Dutch uses the same mode.
 
 ## States
 - **No data:** arc is all `track`, hero shows `--`, and the meta line says what to do in `warn` (*set up feed*, *send a prompt*, *open claude once*). Old data is never dimmed, because it stays correct offline (countdowns tick, resets show 0%).
