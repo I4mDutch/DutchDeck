@@ -126,7 +126,7 @@ You can drag a button onto more than one key or profile. Each copy remembers its
 ## Troubleshooting
 | You see | Fix |
 |---|---|
-| No DutchDeck category | Run `npm run build` and `npm run link`, then fully restart the Stream Deck app |
+| No DutchDeck category | Run `git pull`, `npm run build`, `npm run validate` (must say *Validation successful*), then `npm run link`, then fully quit the Stream Deck app (menu bar icon, then Quit) and reopen it |
 | `--` / "no data" on 5H or 7D | Check the `statusLine` path in step 5. Make sure you're logged in with Pro or Max, not an API key. |
 | "stale" on 5H or 7D | Normal when no Claude Code session has run for 30 min. It updates on your next prompt. |
 | Tasks stuck at 0 | Check the hook paths in step 6, then restart Claude Code |

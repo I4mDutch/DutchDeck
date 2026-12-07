@@ -9,7 +9,8 @@
     "link": "streamdeck link com.dutch.dutchdeck.sdPlugin",
     "pack": "streamdeck pack com.dutch.dutchdeck.sdPlugin",
     "test": "node --test test/*.test.cjs",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "validate": "streamdeck validate com.dutch.dutchdeck.sdPlugin"
   },
   "dependencies": {
     "@elgato/streamdeck": "^1.1.0"
