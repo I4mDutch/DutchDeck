@@ -14,7 +14,7 @@ function setup() {
 test("status follows hook events", () => {
 	const { send, read } = setup();
 	send({ hook_event_name: "UserPromptSubmit" }); assert.equal(read().status, "working");
-	send({ hook_event_name: "Notification" }); assert.equal(read().status, "waiting");
+	send({ hook_event_name: "Notification", notification_type: "permission_prompt", message: "Claude needs your permission to use Bash" }); assert.equal(read().status, "waiting");
 	send({ hook_event_name: "Stop" }); assert.equal(read().status, "done");
 	assert.equal(read().folder, "proj");
 });
@@ -64,4 +64,27 @@ test("bridges write a heartbeat", () => {
 	execFileSync("node", [HOOK], { input: JSON.stringify({ session_id: "s", hook_event_name: "Stop" }), env });
 	s = JSON.parse(fs.readFileSync(path.join(dir, "status.json"), "utf8"));
 	assert.equal(s.hookEvent, "Stop"); assert.ok(s.statuslineAt);
+});
+
+test("needs-you detection", () => {
+	const { send, read } = setup();
+	send({ hook_event_name: "UserPromptSubmit" });
+	send({ hook_event_name: "Stop", last_assistant_message: "E2E tests pass (42/42).\n\nDo you want me to merge?" });
+	assert.equal(read().status, "waiting"); assert.equal(read().ask, "Do you want me to merge?");
+	send({ hook_event_name: "Notification", notification_type: "idle_prompt", message: "Claude is waiting" });
+	assert.equal(read().status, "waiting");
+	send({ hook_event_name: "UserPromptSubmit" });
+	assert.equal(read().status, "working"); assert.equal(read().ask, undefined);
+	send({ hook_event_name: "Stop", last_assistant_message: "All done. Pushed to the branch." });
+	assert.equal(read().status, "done");
+	send({ hook_event_name: "Notification", notification_type: "idle_prompt", message: "Claude is waiting for your input" });
+	assert.equal(read().status, "done", "idle_prompt must not flag finished sessions");
+	send({ hook_event_name: "PermissionRequest", tool_name: "Bash" });
+	assert.equal(read().ask, "Approve Bash?");
+	send({ hook_event_name: "PostToolUse", tool_name: "Bash" });
+	assert.equal(read().status, "working");
+	send({ hook_event_name: "PreToolUse", tool_name: "AskUserQuestion", tool_input: { questions: [{ question: "Which layout?" }] } });
+	assert.equal(read().ask, "Which layout?");
+	send({ hook_event_name: "Stop", last_assistant_message: "I can also add tests. Let me know if you want that." });
+	assert.equal(read().status, "waiting");
 });

@@ -19,6 +19,7 @@ One system across all keys (5H, 7D, Tasks). All primitives live in `src/ds.ts`; 
 | `hot` | `#FF8A3D` | 90–99% |
 | `max` | `#FF4D4F` | 100% · task error |
 | `claude` | `#D97757` | brand accent: labels, working tasks |
+| `ask` | `#FF3EA5` | **reserved**: an agent is waiting on you. Used for nothing else, so it always means "look now". |
 | `ink` / `ink2` / `ink3` | `#F4F4F5` / `#A1A1AA` / `#5B5B63` | text tiers |
 | `track` | `#2A2A2E` | empty gauge/bar track |
 
@@ -28,6 +29,9 @@ Every key is built on the same open-bottom arc (gap at 6 o'clock, round caps, 9p
 - **Tasks key:** the same arc, split into **segments, one per task**, each colored by its status. Working segments breathe (opacity pulses). The hero number is the count of active tasks. Below it, up to 3 status rows: dot + folder name + to-do progress (`3/7`).
 
 So at a glance the three keys read as one family: same ring, same hero, same label slot, same color meanings.
+
+## Attention mode
+When any task is waiting on Dutch, the Tasks key gets a magenta tile edge and inner glow (`key(body, alert)`) pulsing about every 3s. Waiting ring segments go bright, every other segment drops to 25%, the hero becomes the waiting count with the label NEEDS YOU, and waiting rows sort first with a `?`. The detail view shows the question itself. Any future key that represents something waiting on Dutch uses the same mode.
 
 ## States
 - **Stale/no data:** arc drops to `track`, hero shows `--`, meta line reads `stale` in `warn`.

@@ -17,7 +17,7 @@ else {
 	if (!sl) bad("no statusLine command pointing at statusline-bridge.cjs");
 	else if (!fs.existsSync(sl)) bad("statusLine script not found: " + sl);
 	else ok("statusLine -> " + sl);
-	for (const ev of ["SessionStart", "UserPromptSubmit", "PostToolUse", "Notification", "Stop", "SessionEnd"]) {
+	for (const ev of ["SessionStart", "UserPromptSubmit", "PreToolUse", "PostToolUse", "PermissionRequest", "Notification", "Elicitation", "ElicitationResult", "Stop", "SessionEnd"]) {
 		const cmd = settings.hooks?.[ev]?.flatMap((h) => h.hooks || []).map((h) => h.command).find((c) => /task-hook\.cjs/.test(c || ""));
 		const f = scriptOf(cmd);
 		if (!f) bad(`hook ${ev}: missing`);
