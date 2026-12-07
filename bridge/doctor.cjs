@@ -42,12 +42,15 @@ if (st.liveAt) {
 	(r === "ok" ? ok : bad)(`live usage check ${ago(st.liveAt)}: ${r}`);
 	if (r === "no-login") info("No Claude Code login found. Run `claude` and log in with your Claude account.");
 	if (r === "expired") info("Login expired. Open `claude` once; it refreshes the login.");
+	if (r === "rate-limited") info("Anthropic asked to slow down. The plugin waits 5 min, then goes back to every minute.");
 	if (r === "error") info("Network or Keychain problem. If macOS asked to allow Keychain access, choose Always Allow.");
 } else info("live usage check hasn't run yet (it runs while a 5H/7D key is on screen)");
 
 console.log("\nData the keys read");
+const live = read(path.join(home, ".claude", "dutchdeck", "live-usage.json"));
+if (live) ok(`online: 5H ${live.fiveHour ? Math.round(live.fiveHour.usedPct) + "%" : "--"}, 7D ${live.sevenDay ? Math.round(live.sevenDay.usedPct) + "%" : "--"} (updated ${ago(live.updatedAt)}). The keys use this while it's under 10 min old.`);
 const u = read(path.join(home, ".claude", "dutchdeck-usage.json"));
-if (!u) bad("no usage file yet");
+if (!u) info("no status line copy yet");
 else ok(`usage: 5H ${u.fiveHour ? Math.round(u.fiveHour.usedPct) + "%" : "--"}, 7D ${u.sevenDay ? Math.round(u.sevenDay.usedPct) + "%" : "--"} (updated ${ago(u.updatedAt)})`);
 const dir = path.join(home, ".claude", "dutchdeck", "tasks");
 const tasks = fs.existsSync(dir) ? fs.readdirSync(dir).filter((f) => f.endsWith(".json")) : [];
