@@ -1,6 +1,21 @@
 import streamDeck, { action, KeyAction, KeyDownEvent, SingletonAction, WillAppearEvent, WillDisappearEvent } from "@elgato/streamdeck";
 import { current, readStatus, readUsage, Usage } from "../usage-file";
 import { renderUsage } from "../render";
+import { checkLiveUsage } from "../live-usage";
+
+type Global = { liveUsage?: boolean };
+const LIVE_MS = 5 * 60 * 1000;
+let lastLive = 0;
+let liveRunning = false;
+
+/** Background check shared by both usage keys: at most once per 5 min, only if enabled. */
+async function maybeLive(force = false): Promise<void> {
+	if (liveRunning || (!force && Date.now() - lastLive < LIVE_MS)) return;
+	const g = await streamDeck.settings.getGlobalSettings<Global>();
+	if (g.liveUsage === false) return;
+	liveRunning = true; lastLive = Date.now();
+	try { const r = await checkLiveUsage(); streamDeck.logger.info(`live usage: ${r}`); } finally { liveRunning = false; }
+}
 
 type Settings = { showRemaining?: boolean };
 
@@ -22,17 +37,19 @@ abstract class UsageAction extends SingletonAction<Settings> {
 	}
 
 	override async onKeyDown(ev: KeyDownEvent<Settings>): Promise<void> {
+		maybeLive(true).then(() => this.refresh());
 		await ev.action.setSettings({ showRemaining: !ev.payload.settings.showRemaining });
 		await this.refresh();
 	}
 
 	private async refresh(): Promise<void> {
+		maybeLive().then(() => {}, (e) => streamDeck.logger.error(e));
 		const usage = await readUsage();
 		const w = usage ? current(this.pick(usage)) : null;
 		let hint: string | undefined;
 		if (!w) {
 			const st = await readStatus();
-			hint = !st.statuslineAt ? "set up feed" : !st.statuslineHasLimits ? "send a prompt" : "no data";
+			hint = st.liveResult === "expired" ? "open claude once" : st.liveResult === "ok" ? "no data" : !st.statuslineAt ? "set up feed" : !st.statuslineHasLimits ? "send a prompt" : "no data";
 		}
 		for (const a of this.actions) {
 			if (!a.isKey()) continue;

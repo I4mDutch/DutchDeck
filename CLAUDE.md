@@ -12,6 +12,7 @@ Stream Deck plugin (Elgato SDK v2, TypeScript, Node 20). Buttons show live info 
 - `com.dutch.dutchdeck.sdPlugin/manifest.json`: action list shown in the Stream Deck app
 - `bridge/doctor.cjs`: checkup Dutch runs in Terminal. Extend it for every new bridge.
 - `bridge/heartbeat.cjs`: bridges record that they ran (`~/.claude/dutchdeck/status.json`), so keys can say why they're empty
+- `src/live-usage.ts`: the opt-in live usage check. `com.dutch.dutchdeck.sdPlugin/ui/`: key settings panels (sdpi-components, bundled locally)
 - `test/`: `node --test` tests for the bridges
 
 ## Commands
@@ -30,6 +31,8 @@ Dutch's machine: macOS, user `caden`. Installed plugin folder: `/Users/caden/Lib
 
 ## Rules
 1. **No tokens, no secrets, no network by default.** Data comes from local files a bridge writes, or from the tool's own local state. Only add a network call or a credential if Dutch asks, and say so in the PR.
+   - **Approved exception (Dutch chose it):** `src/live-usage.ts` reads Claude Code's saved login (Keychain `Claude Code-credentials` or `~/.claude/.credentials.json`) and calls Anthropic's usage endpoint every 5 min, toggled by global setting `liveUsage` (default on). The token stays in memory: never log, store or send it anywhere else. Never refresh the login yourself.
+   - **Keys must update with no Claude Code open.** Countdowns tick, expired windows show 0%, and tasks whose Claude process exited drop at once (`pid` liveness).
 2. **Manifest images:** the plugin `Icon` must be PNG (`plugin.png` + `plugin@2x.png`). Action and category icons may be SVG. A bad manifest makes the Stream Deck app silently skip the whole plugin.
 3. **Waiting on Dutch is top priority.** Anything that needs Dutch's input uses the reserved `ask` color and attention mode (see `DESIGN.md`), and sorts first.
 4. **Every key uses `src/ds.ts`.** No hard-coded colors, fonts or ring math in renderers. If a new button needs something the system lacks, add it to `ds.ts` and document it in `DESIGN.md`.

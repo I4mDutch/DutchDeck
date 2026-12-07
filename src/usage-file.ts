@@ -17,7 +17,7 @@ export async function readUsage(): Promise<Usage | null> {
 }
 
 export const STATUS_FILE = join(homedir(), ".claude", "dutchdeck", "status.json");
-export type BridgeStatus = { statuslineAt?: number; statuslineHasLimits?: boolean; hookAt?: number; hookEvent?: string };
+export type BridgeStatus = { statuslineAt?: number; statuslineHasLimits?: boolean; hookAt?: number; hookEvent?: string; liveAt?: number; liveResult?: string };
 export async function readStatus(): Promise<BridgeStatus> {
 	try { return JSON.parse(await readFile(STATUS_FILE, "utf8")); } catch { return {}; }
 }

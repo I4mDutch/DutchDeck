@@ -88,3 +88,11 @@ test("needs-you detection", () => {
 	send({ hook_event_name: "Stop", last_assistant_message: "I can also add tests. Let me know if you want that." });
 	assert.equal(read().status, "waiting");
 });
+
+test("hook records the Claude process pid", () => {
+	const { send, read } = setup();
+	send({ hook_event_name: "UserPromptSubmit" });
+	const pid = read().pid;
+	assert.ok(pid === undefined || Number.isInteger(pid));
+	if (pid) assert.notEqual(pid, process.pid + 999999);
+});

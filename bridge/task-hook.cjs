@@ -44,6 +44,7 @@ process.stdin.on("end", () => {
 	}
 	if (e.hook_event_name === "PostToolUse") trackTodos(t, e);
 	t.folder = path.basename(e.cwd || t.folder || "session");
+	if (!t.pid) { const pid = claudePid(); if (pid) t.pid = pid; }
 	t.updatedAt = Date.now();
 	const tmp = file + ".tmp";
 	fs.writeFileSync(tmp, JSON.stringify(t)); fs.renameSync(tmp, file);
@@ -94,5 +95,26 @@ function question(msg) {
 	const last = (sentences.pop() || "").trim();
 	if (last.endsWith("?")) return last;
 	if (/\b(should I|want me to|would you like|shall I|let me know (if|whether|which)|which (one|option) do you)\b/i.test(tail)) return last || tail;
+	return null;
+}
+
+/**
+ * The Claude Code process that ran this hook, so the plugin can drop the task the moment
+ * that process exits (terminal closed, app quit) without waiting for a timeout.
+ * Walks up past any shell. Returns null if it can't tell, and the plugin falls back to timeouts.
+ */
+function claudePid() {
+	if (process.platform === "win32") return null;
+	const { execFileSync } = require("child_process");
+	let pid = process.ppid;
+	for (let i = 0; i < 4 && pid > 1; i++) {
+		let out;
+		try { out = execFileSync("ps", ["-o", "ppid=,comm=", "-p", String(pid)], { encoding: "utf8", timeout: 2000 }).trim(); } catch { return null; }
+		const m = out.match(/^(\d+)\s+(.*)$/);
+		if (!m) return null;
+		const name = path.basename(m[2]).replace(/^-/, "");
+		if (!/^(sh|bash|zsh|dash|fish|env)$/.test(name)) return pid;
+		pid = Number(m[1]);
+	}
 	return null;
 }
